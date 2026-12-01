@@ -117,6 +117,13 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
     const audio=(r.zipped||[]).filter(n=>/\.(mp3|flac|wav)$/.test(n));
     check('xuất khoá có bài web chưa tải: đủ 3 bài âm thanh',audio.length===3&&r.loc&&r.loc.every(Boolean),JSON.stringify(r));
     check('xuất: tên file không bị đuôi .mp3.mp3',!(r.zipped||[]).some(n=>/\.mp3\.(mp3|lrc)$/.test(n)),JSON.stringify(r.zipped));}
+  // 2 khoá tên đầu giống nhau (Tịnh độ / Tinh hoa Nikaya) → mỗi khoá 1 thư mục riêng, giữ cấu trúc thư mục như trên app, E-Book cũng vậy
+  {const r=await p.evaluate(async()=>{const L=[];const mk=(id,nm,al)=>{const t={id,name:nm,album:al,size:0,loc:false,subs:{},added:Date.now(),lg:effLg(),web:{url:'https://media.test/mp3/'+id+'.mp3'}};tracks.push(t);L.push(t);return putMeta0(t);};
+      await mk('cs1','Bai A','Tịnh độ / Tập 1');await mk('cs2','Bai B','Tinh hoa Nikaya / Tập 1');await mk('cs3','Bai C','Tinh hoa Nikaya / Tập 1 / Phần 2');
+      let zipped=null;const mz=mxZip;mxZip=async(files)=>{zipped=files.map(f=>f.name);return new Blob(['x']);};
+      try{await mxExport(L,'X',null,null,{quiet:true,dest:'zip',mode:'en',au:'orig'});}catch(e){return {err:String(e.message||e)};}finally{mxZip=mz;}return {zipped};});
+    const z=r.zipped||[];const want=['Music/Tinh do/Tap 1/001 Bai A.mp3','Music/Tinh hoa Nikaya/Tap 1/001 Bai B.mp3','Music/Tinh hoa Nikaya/Tap 1/Phan 2/001 Bai C.mp3','E-Book/Tinh do/Tap 1/001 Bai A.txt','E-Book/Tinh hoa Nikaya/Tap 1/Phan 2/001 Bai C.txt'];
+    check('xuất: giữ cấu trúc khoá / thư mục như trên app, không lẫn khoá',want.every(w=>z.includes(w)),JSON.stringify(z));}
   // mở app khi đang chọn giọng KorvaTTS: không lỗi khởi động
   {const n0=errs.length;await p.evaluate(()=>{S.viEng='korva';S.viVoice='bao_kim';save();});await p.reload();await p.waitForTimeout(4000);check('mở app khi đang chọn giọng Korva',errs.length===n0,errs.slice(n0).join(' | '));}
   check('không có lỗi JS',errs.length===0,errs.join(' | '));

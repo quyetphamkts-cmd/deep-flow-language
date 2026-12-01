@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.29",
+  "ver": "1.0.5-beta.30",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.30",
+      "d": "02/12/2026",
+      "items": [
+        "Xuất máy nghe nhạc: giữ đúng cấu trúc như trên app — Music/<Khoá học>/<Thư mục con>/001 Tên bài.mp3, E-Book cùng cấu trúc; sửa lỗi 2 khoá tên đầu giống nhau (Tịnh độ / Tinh hoa Nikaya) bị gộp chung 1 thư mục"
+      ]
+    },
     {
       "v": "1.0.5-beta.29",
       "d": "02/12/2026",
