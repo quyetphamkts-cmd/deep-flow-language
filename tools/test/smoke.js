@@ -11,6 +11,7 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>{const u=r.request().url();
     if(u.includes('texttospeech.googleapis.com/v1/voices'))return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({voices:[{name:'vi-VN-Chirp3-HD-Aoede',ssmlGender:'FEMALE'},{name:'vi-VN-Chirp3-HD-Charon',ssmlGender:'MALE'}]})});
     if(u.includes('text:synthesize'))return new Promise(res=>setTimeout(()=>res(r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({audioContent:wavS.toString('base64')})})),400));
+    if(u.includes('media.test/mp3/')){const b=Buffer.alloc(60000,0);b.write('ID3',0);b[3]=3;for(let i=10;i<b.length;i+=418){b[i]=0xFF;b[i+1]=0xFB;b[i+2]=0x90;b[i+3]=0x64;}return r.fulfill({status:200,contentType:'audio/mpeg',body:b});}
     if(u.includes('media.test'))return r.fulfill({status:200,contentType:'audio/wav',body:wav});
     if(u.includes('generativelanguage.googleapis.com')&&r.request().method()==='POST'){let body={};try{body=JSON.parse(r.request().postData()||'{}');}catch(e){}const pr=((body.contents||[])[0]||{}).parts?.[0]?.text||'';
       let out='{}';const m=pr.split('Văn bản:\n')[1];if(m){const segs=m.trim().match(/[^.?!]+[.?!]?/g).map(x=>x.trim()).filter(Boolean);out=JSON.stringify({s:segs});}
@@ -108,6 +109,14 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       const ok=await natSeg(t);const C=buildCuesFrom(t);return {ok,n:C.length,first:C[0]&&C[0].en,firstS:C[0]&&C[0].s,lastE:C[C.length-1]&&C[C.length-1].e,how:t.natSeg,orig:!!t.subs.mainOrig};});
     check('phân đoạn tự nhiên: nối mảnh thành câu trọn vẹn',r.ok&&r.n===4&&r.first==='Hello everyone and welcome to the lesson.'&&Math.abs(r.firstS-0)<0.01&&Math.abs(r.lastE-13.9)<0.01&&r.how===2&&r.orig,JSON.stringify(r));
     const u=await p.evaluate(async()=>{const t=tracks.find(x=>x.id==='ns1');await natSegUndo(t);return buildCuesFrom(t).length;});check('phân đoạn: quay về gốc',u===1,'còn '+u+' đoạn');}
+  // xuất cả khoá có bài nghe từ web chưa tải: phải tự tải về rồi xuất đủ bài; tên file không bị “.mp3.mp3”
+  {const r=await p.evaluate(async()=>{const id0='wx';const L=[];for(let k=1;k<=3;k++){const t={id:id0+k,name:'0'+k+' Bai web.mp3',album:'Web Course / Tap '+(k<3?1:2),size:0,loc:false,subs:{},added:Date.now()+k,lg:effLg(),web:{url:'https://media.test/mp3/w'+k+'.mp3'}};await putMeta0(t);tracks.push(t);L.push(t);}
+      let zipped=null;const mz=mxZip;mxZip=async(files,onP)=>{zipped=files.map(f=>f.name);return new Blob(['x']);};const dl=window.mxDownload;
+      try{await mxExport(L,'Web Course',null,null,{quiet:true,dest:'zip',mode:'en',au:'orig'});}catch(e){return {err:String(e.message||e)};}finally{mxZip=mz;}
+      return {zipped,loc:L.map(t=>isLocal(t))};});
+    const audio=(r.zipped||[]).filter(n=>/\.(mp3|flac|wav)$/.test(n));
+    check('xuất khoá có bài web chưa tải: đủ 3 bài âm thanh',audio.length===3&&r.loc&&r.loc.every(Boolean),JSON.stringify(r));
+    check('xuất: tên file không bị đuôi .mp3.mp3',!(r.zipped||[]).some(n=>/\.mp3\.(mp3|lrc)$/.test(n)),JSON.stringify(r.zipped));}
   // mở app khi đang chọn giọng KorvaTTS: không lỗi khởi động
   {const n0=errs.length;await p.evaluate(()=>{S.viEng='korva';S.viVoice='bao_kim';save();});await p.reload();await p.waitForTimeout(4000);check('mở app khi đang chọn giọng Korva',errs.length===n0,errs.slice(n0).join(' | '));}
   check('không có lỗi JS',errs.length===0,errs.join(' | '));

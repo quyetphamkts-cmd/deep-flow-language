@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.28",
+  "ver": "1.0.5-beta.29",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.29",
+      "d": "02/12/2026",
+      "items": [
+        "Xuất máy nghe nhạc: tự tải bài nghe từ web chưa có trên máy (đủ mọi tập), tên file không còn .mp3.mp3, chọn sẵn thư mục Music thì ghi thẳng vào đó (không tạo Music/Music)"
+      ]
+    },
     {
       "v": "1.0.5-beta.28",
       "d": "24/11/2026",
