@@ -124,6 +124,14 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       try{await mxExport(L,'X',null,null,{quiet:true,dest:'zip',mode:'en',au:'orig'});}catch(e){return {err:String(e.message||e)};}finally{mxZip=mz;}return {zipped};});
     const z=r.zipped||[];const want=['Music/Tinh do/Tap 1/001 Bai A.mp3','Music/Tinh hoa Nikaya/Tap 1/001 Bai B.mp3','Music/Tinh hoa Nikaya/Tap 1/Phan 2/001 Bai C.mp3','E-Book/Tinh do/Tap 1/001 Bai A.txt','E-Book/Tinh hoa Nikaya/Tap 1/Phan 2/001 Bai C.txt'];
     check('xuất: giữ cấu trúc khoá / thư mục như trên app, không lẫn khoá',want.every(w=>z.includes(w)),JSON.stringify(z));}
+  // xuất cả khoá: thư mục ngoài cùng = tên khoá học trên app; thứ tự thư mục Tập 2 trước Tập 10 (thêm số 0); bài đánh số theo thứ tự trên app trong từng thư mục
+  {const r=await p.evaluate(async()=>{const L=[];S.lists=(S.lists||[]).concat([{id:'lcx',name:'📚 Kinh Tạng Pali',lg:effLg()}]);S.unitList=Object.assign(S.unitList||{},{'Nikaya Goc / Tap 2':'lcx','Nikaya Goc / Tap 10':'lcx'});
+      const mk=(id,nm,al)=>{const t={id,name:nm,album:al,size:0,loc:false,subs:{},added:Date.now(),lg:effLg(),web:{url:'https://media.test/mp3/'+id+'.mp3'}};tracks.push(t);return putMeta0(t);};
+      await mk('ko1','Bai 2','Nikaya Goc / Tap 2');await mk('ko2','Bai 1','Nikaya Goc / Tap 2');await mk('ko3','Bai X','Nikaya Goc / Tap 10');
+      const ts=libOrder().filter(t=>/^ko/.test(t.id));let zipped=null;const mz=mxZip;mxZip=async(files)=>{zipped=files.map(f=>f.name);return new Blob(['x']);};
+      try{await mxExport(ts,'Kinh Tạng Pali',undefined,{k:'list',r:'lcx'},{quiet:true,dest:'zip',mode:'en',au:'orig'});}catch(e){return {err:String(e.message||e)};}finally{mxZip=mz;}return {zipped};});
+    const z=(r.zipped||[]).filter(n=>n.startsWith('Music/'));
+    check('xuất khoá: thư mục ngoài = tên khoá, Tập 2 trước Tập 10, bài theo thứ tự app',JSON.stringify(z.filter(n=>n.endsWith('.mp3')))===JSON.stringify(['Music/Kinh Tang Pali/Nikaya Goc/Tap 02/001 Bai 1.mp3','Music/Kinh Tang Pali/Nikaya Goc/Tap 02/002 Bai 2.mp3','Music/Kinh Tang Pali/Nikaya Goc/Tap 10/001 Bai X.mp3']),JSON.stringify(r));}
   // mở app khi đang chọn giọng KorvaTTS: không lỗi khởi động
   {const n0=errs.length;await p.evaluate(()=>{S.viEng='korva';S.viVoice='bao_kim';save();});await p.reload();await p.waitForTimeout(4000);check('mở app khi đang chọn giọng Korva',errs.length===n0,errs.slice(n0).join(' | '));}
   check('không có lỗi JS',errs.length===0,errs.join(' | '));
