@@ -129,6 +129,21 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
     const z=r.zipped||[];const want=['Music/X/Tinh do/Tap 1/001 Bai A.mp3','Music/X/Tinh hoa Nikaya/Tap 1/001 Bai B.mp3','Music/X/Tinh hoa Nikaya/Tap 1/Phan 2/001 Bai C.mp3'];
     check('xuất: giữ cấu trúc khoá / thư mục như trên app, không lẫn khoá',want.every(w=>z.includes(w)),JSON.stringify(r));
     check('xuất gọn: không hỏi gì, chỉ có file âm thanh (không .lrc / E-Book)',z.length===3&&z.every(n=>n.endsWith('.mp3')),JSON.stringify(r));}
+  // thẻ ID3: tên bài không có “.mp3”, album = đường dẫn thư mục (không gộp lẫn), bỏ thẻ ID3v1 cũ ở cuối file
+  {const r=await p.evaluate(async()=>{const fr=new Uint8Array(4000);fr.set([0x49,0x44,0x33,3,0,0,0,0,0,20]);for(let i=30;i<3800;i+=418){fr[i]=0xFF;fr[i+1]=0xFB;fr[i+2]=0x90;fr[i+3]=0x64;}
+      const v1=new TextEncoder().encode('TAG'+'Old title'.padEnd(30,' ')+'x'.repeat(30)+'Tinh Hoa Nikaya tap 1'.padEnd(30,' '));const raw=new Uint8Array(4128);raw.set(fr);raw.set(v1,4000);
+      const t={id:'tg1',name:'Bai Z.mp3',album:'Khoa T / Tap 1',size:raw.length,loc:true,subs:{},added:Date.now(),lg:effLg()};tracks.push(t);await putMeta0(t);await putAudio(t.id,new Blob([raw],{type:'audio/mpeg'}));
+      let fs=null;const m2=mxZip;mxZip=async(files)=>{fs=files;return new Blob(['x']);};try{await mxExport([t],'Khoa T','Khoa T',{k:'path',r:'Khoa T'},{dest:'zip'});}finally{mxZip=m2;}
+      const f=fs&&fs.find(x=>x.name.endsWith('.mp3'));if(!f)return {err:'không có file',fs:fs&&fs.map(x=>x.name)};const b=new Uint8Array(await new Blob([f.data]).arrayBuffer());const head=new TextDecoder('latin1').decode(b.slice(0,300));
+      return {name:f.name,tit:head.includes('001 Bai Z')&&!head.includes('Bai Z.mp3'),alb:head.includes('Khoa T - Tap 1'),v1:new TextDecoder('latin1').decode(b.slice(b.length-128,b.length-125))};});
+    check('thẻ ID3: tên bài sạch, album theo đường dẫn, bỏ ID3v1 cũ',r.name==='Music/Khoa T/Tap 1/001 Bai Z.mp3'&&r.tit&&r.alb&&r.v1!=='TAG',JSON.stringify(r));}
+  // bài không tải được khi xuất → cuối cùng báo rõ bài nào thiếu + nút xuất lại phần còn thiếu
+  {const r=await p.evaluate(async()=>{const mk=(id,nm,url)=>{const t={id,name:nm,album:'Khoa R / 3.05',size:0,loc:false,subs:{},added:Date.now(),lg:effLg(),web:{url}};tracks.push(t);return t;};
+      const L=[mk('rp1','Bai tot','https://media.test/mp3/rp1.mp3'),mk('rp2','Bai hong','https://nope.invalid/rp2.mp3')];for(const t of L)await putMeta0(t);
+      const m2=mxZip;mxZip=async()=>new Blob(['x']);try{await mxExport(L,'Khoa R','Khoa R',{k:'path',r:'Khoa R'},{dest:'zip'});}finally{mxZip=m2;}
+      for(let i=0;i<30;i++){const b=[...document.querySelectorAll('button')].find(x=>/Xuất lại phần còn thiếu/.test(x.textContent)&&x.offsetParent);if(b){const box=b.parentElement.textContent;const c=[...b.parentElement.querySelectorAll('button')].find(x=>x.dataset.a==='__x');c&&c.click();return {ok:true,has:/Bai hong/.test(box)&&!/Bai tot/.test(box)};}await new Promise(z=>setTimeout(z,200));}
+      return {ok:false};});
+    check('xuất: báo bài chưa chép được + nút xuất lại',r.ok&&r.has,JSON.stringify(r));}
   // xuất cả khoá: thư mục ngoài cùng = tên khoá học trên app; thứ tự thư mục Tập 2 trước Tập 10 (thêm số 0); bài đánh số theo thứ tự trên app trong từng thư mục
   {const r=await p.evaluate(async()=>{const L=[];S.lists=(S.lists||[]).concat([{id:'lcx',name:'📚 Kinh Tạng Pali',lg:effLg()}]);S.unitList=Object.assign(S.unitList||{},{'Nikaya Goc / Tap 2':'lcx','Nikaya Goc / Tap 10':'lcx'});
       const mk=(id,nm,al)=>{const t={id,name:nm,album:al,size:0,loc:false,subs:{},added:Date.now(),lg:effLg(),web:{url:'https://media.test/mp3/'+id+'.mp3'}};tracks.push(t);return putMeta0(t);};
