@@ -121,9 +121,10 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
   {const r=await p.evaluate(async()=>{const L=[];const mk=(id,nm,al)=>{const t={id,name:nm,album:al,size:0,loc:false,subs:{},added:Date.now(),lg:effLg(),web:{url:'https://media.test/mp3/'+id+'.mp3'}};tracks.push(t);L.push(t);return putMeta0(t);};
       await mk('cs1','Bai A','Tịnh độ / Tập 1');await mk('cs2','Bai B','Tinh hoa Nikaya / Tập 1');await mk('cs3','Bai C','Tinh hoa Nikaya / Tập 1 / Phần 2');
       let zipped=null;const mz=mxZip;mxZip=async(files)=>{zipped=files.map(f=>f.name);return new Blob(['x']);};
-      try{await mxExport(L,'X',null,null,{quiet:true,dest:'zip',mode:'en',au:'orig'});}catch(e){return {err:String(e.message||e)};}finally{mxZip=mz;}return {zipped};});
-    const z=r.zipped||[];const want=['Music/X/Tinh do/Tap 1/001 Bai A.mp3','Music/X/Tinh hoa Nikaya/Tap 1/001 Bai B.mp3','Music/X/Tinh hoa Nikaya/Tap 1/Phan 2/001 Bai C.mp3','E-Book/X/Tinh do/Tap 1/001 Bai A.txt','E-Book/X/Tinh hoa Nikaya/Tap 1/Phan 2/001 Bai C.txt'];
-    check('xuất: giữ cấu trúc khoá / thư mục như trên app, không lẫn khoá',want.every(w=>z.includes(w)),JSON.stringify(z));}
+      try{await Promise.race([mxExport(L,'X',null,null,{dest:'zip'}),new Promise((_,rj)=>setTimeout(()=>rj(new Error('treo — có hộp hỏi?')),20000))]);}catch(e){return {err:String(e.message||e)};}finally{mxZip=mz;}return {zipped};});
+    const z=r.zipped||[];const want=['Music/X/Tinh do/Tap 1/001 Bai A.mp3','Music/X/Tinh hoa Nikaya/Tap 1/001 Bai B.mp3','Music/X/Tinh hoa Nikaya/Tap 1/Phan 2/001 Bai C.mp3'];
+    check('xuất: giữ cấu trúc khoá / thư mục như trên app, không lẫn khoá',want.every(w=>z.includes(w)),JSON.stringify(r));
+    check('xuất gọn: không hỏi gì, chỉ có file âm thanh (không .lrc / E-Book)',z.length===3&&z.every(n=>n.endsWith('.mp3')),JSON.stringify(r));}
   // xuất cả khoá: thư mục ngoài cùng = tên khoá học trên app; thứ tự thư mục Tập 2 trước Tập 10 (thêm số 0); bài đánh số theo thứ tự trên app trong từng thư mục
   {const r=await p.evaluate(async()=>{const L=[];S.lists=(S.lists||[]).concat([{id:'lcx',name:'📚 Kinh Tạng Pali',lg:effLg()}]);S.unitList=Object.assign(S.unitList||{},{'Nikaya Goc / Tap 2':'lcx','Nikaya Goc / Tap 10':'lcx'});
       const mk=(id,nm,al)=>{const t={id,name:nm,album:al,size:0,loc:false,subs:{},added:Date.now(),lg:effLg(),web:{url:'https://media.test/mp3/'+id+'.mp3'}};tracks.push(t);return putMeta0(t);};
