@@ -144,6 +144,15 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       for(let i=0;i<30;i++){const b=[...document.querySelectorAll('button')].find(x=>/Xuất lại phần còn thiếu/.test(x.textContent)&&x.offsetParent);if(b){const box=b.parentElement.textContent;const c=[...b.parentElement.querySelectorAll('button')].find(x=>x.dataset.a==='__x');c&&c.click();return {ok:true,has:/Bai hong/.test(box)&&!/Bai tot/.test(box)};}await new Promise(z=>setTimeout(z,200));}
       return {ok:false};});
     check('xuất: báo bài chưa chép được + nút xuất lại',r.ok&&r.has,JSON.stringify(r));}
+  // bài trên Drive: app Android tải bằng trình tải của máy; lỗi tải lần đầu → tự thử lại và xuất đủ
+  {const r=await p.evaluate(async()=>{const o={lf:window.dfLF,cap:window.Capacitor,k:S.gKey};let calls=[];S.gKey='AIzaTEST';
+      window.dfLF={download:async a=>{calls.push(a.url);if(calls.length===1)throw new Error('Failed to fetch');return {path:'/cache/lf/x.mp3'};},clean:async()=>{},addListener:async()=>({remove(){}})};
+      window.Capacitor=Object.assign({},o.cap||{},{convertFileSrc:p=>'https://media.test/mp3/native.mp3'});
+      const t={id:'gd1',name:'Bai Drive.mp3',album:'Khoa D / 3.08',gid:'FILEID',size:0,loc:false,subs:{},added:Date.now(),lg:effLg()};tracks.push(t);await putMeta0(t);
+      let z=null;const m2=mxZip;mxZip=async(files)=>{z=files.map(f=>f.name);return new Blob(['x']);};
+      try{await mxExport([t],'Khoa D','Khoa D',{k:'path',r:'Khoa D'},{dest:'zip'});}finally{mxZip=m2;window.dfLF=o.lf;window.Capacitor=o.cap;S.gKey=o.k;}
+      return {z,calls:calls.length,drive:/googleapis\.com\/drive\/v3\/files\/FILEID\?alt=media/.test(calls[0]||''),loc:isLocal(t)};});
+    check('Drive: tải bằng trình tải của máy, lỗi thì tự thử lại',r.drive&&r.calls===2&&r.loc&&JSON.stringify(r.z)==='["Music/Khoa D/3.08/001 Bai Drive.mp3"]',JSON.stringify(r));}
   // xuất cả khoá: thư mục ngoài cùng = tên khoá học trên app; thứ tự thư mục Tập 2 trước Tập 10 (thêm số 0); bài đánh số theo thứ tự trên app trong từng thư mục
   {const r=await p.evaluate(async()=>{const L=[];S.lists=(S.lists||[]).concat([{id:'lcx',name:'📚 Kinh Tạng Pali',lg:effLg()}]);S.unitList=Object.assign(S.unitList||{},{'Nikaya Goc / Tap 2':'lcx','Nikaya Goc / Tap 10':'lcx'});
       const mk=(id,nm,al)=>{const t={id,name:nm,album:al,size:0,loc:false,subs:{},added:Date.now(),lg:effLg(),web:{url:'https://media.test/mp3/'+id+'.mp3'}};tracks.push(t);return putMeta0(t);};
