@@ -136,9 +136,13 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       const alb=await one(ts.filter(t=>t.album==='Nikaya Goc / Tap 2'),'Nikaya Goc / Tap 2',undefined,{k:'album',r:'Nikaya Goc / Tap 2'});
       const par=await one(ts,'Nikaya Goc','Nikaya Goc',{k:'path',r:'Nikaya Goc'});
       return {zipped,sub,alb,par};});
-    check('xuất 1 thư mục: thư mục ngoài cùng = thư mục được chọn',JSON.stringify(r.sub)==='["Music/Tap 10/001 Bai X.mp3"]'&&JSON.stringify(r.alb)==='["Music/Tap 2/001 Bai 1.mp3","Music/Tap 2/002 Bai 2.mp3"]'&&JSON.stringify(r.par)==='["Music/Nikaya Goc/Tap 02/001 Bai 1.mp3","Music/Nikaya Goc/Tap 02/002 Bai 2.mp3","Music/Nikaya Goc/Tap 10/001 Bai X.mp3"]',JSON.stringify(r));
+    check('xuất 1 thư mục: thư mục ngoài cùng = thư mục được chọn',JSON.stringify(r.sub)==='["Music/Tap 10/001 Bai X.mp3"]'&&JSON.stringify(r.alb)==='["Music/Tap 2/001 Bai 1.mp3","Music/Tap 2/002 Bai 2.mp3"]'&&JSON.stringify(r.par)==='["Music/Nikaya Goc/Tap 2/001 Bai 1.mp3","Music/Nikaya Goc/Tap 2/002 Bai 2.mp3","Music/Nikaya Goc/Tap 10/001 Bai X.mp3"]',JSON.stringify(r));
     const z=(r.zipped||[]).filter(n=>n.startsWith('Music/'));
-    check('xuất khoá: thư mục ngoài = tên khoá, Tập 2 trước Tập 10, bài theo thứ tự app',JSON.stringify(z.filter(n=>n.endsWith('.mp3')))===JSON.stringify(['Music/Kinh Tang Pali/Nikaya Goc/Tap 02/001 Bai 1.mp3','Music/Kinh Tang Pali/Nikaya Goc/Tap 02/002 Bai 2.mp3','Music/Kinh Tang Pali/Nikaya Goc/Tap 10/001 Bai X.mp3']),JSON.stringify(r));}
+    check('xuất khoá: thư mục ngoài = tên khoá, bên trong giữ nguyên tên/cấp thư mục, bài theo thứ tự app',JSON.stringify(z.filter(n=>n.endsWith('.mp3')))===JSON.stringify(['Music/Kinh Tang Pali/Nikaya Goc/Tap 2/001 Bai 1.mp3','Music/Kinh Tang Pali/Nikaya Goc/Tap 2/002 Bai 2.mp3','Music/Kinh Tang Pali/Nikaya Goc/Tap 10/001 Bai X.mp3']),JSON.stringify(r));}
+  {const r=await p.evaluate(async()=>{S.lists=(S.lists||[]).concat([{id:'lcy',name:'Tinh hoa Nikaya',lg:effLg()}]);S.unitList=Object.assign(S.unitList||{},{'Tinh hoa Nikaya / Tập 1':'lcy'});
+      const t={id:'ky1',name:'Bai Y',album:'Tinh hoa Nikaya / Tập 1',size:0,loc:false,subs:{},added:Date.now(),lg:effLg(),web:{url:'https://media.test/mp3/ky1.mp3'}};tracks.push(t);await putMeta0(t);
+      let z=null;const m2=mxZip;mxZip=async(files)=>{z=files.map(f=>f.name).filter(n=>n.endsWith('.mp3'));return new Blob(['x']);};try{await mxExport([t],'Tinh hoa Nikaya',undefined,{k:'list',r:'lcy'},{quiet:true,dest:'zip',mode:'en',au:'orig'});}finally{mxZip=m2;}return z;});
+    check('xuất khoá: thư mục bên trong trùng tên khoá vẫn giữ đủ cấp như app',JSON.stringify(r)==='["Music/Tinh hoa Nikaya/Tinh hoa Nikaya/Tap 1/001 Bai Y.mp3"]',JSON.stringify(r));}
   // mở app khi đang chọn giọng KorvaTTS: không lỗi khởi động
   {const n0=errs.length;await p.evaluate(()=>{S.viEng='korva';S.viVoice='bao_kim';save();});await p.reload();await p.waitForTimeout(4000);check('mở app khi đang chọn giọng Korva',errs.length===n0,errs.slice(n0).join(' | '));}
   check('không có lỗi JS',errs.length===0,errs.join(' | '));
