@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.37",
+  "ver": "1.0.5-beta.38",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.38",
+      "d": "03/12/2026",
+      "items": [
+        "Tự gộp thư mục bị tách nhầm (vd. “Level 1” thiếu thư mục gốc của khoá) về đúng chỗ; bài đọc bị trùng thì bỏ bản thừa; văn bản đang chờ tải cũng được trỏ về đúng thư mục"
+      ]
+    },
     {
       "v": "1.0.5-beta.37",
       "d": "03/12/2026",

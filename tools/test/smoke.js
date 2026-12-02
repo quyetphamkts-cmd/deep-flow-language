@@ -153,6 +153,14 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       try{await mxExport([t],'Khoa D','Khoa D',{k:'path',r:'Khoa D'},{dest:'zip'});}finally{mxZip=m2;window.dfLF=o.lf;window.Capacitor=o.cap;S.gKey=o.k;}
       return {z,calls:calls.length,drive:/googleapis\.com\/drive\/v3\/files\/FILEID\?alt=media/.test(calls[0]||''),loc:isLocal(t)};});
     check('Drive: tải bằng trình tải của máy, lỗi thì tự thử lại',r.drive&&r.calls===2&&r.loc&&JSON.stringify(r.z)==='["Music/Khoa D/3.08/001 Bai Drive.mp3"]',JSON.stringify(r));}
+  // thư mục lạc thiếu thư mục gốc (vd. “Level 1 / 1.2.A kiss”) → tự gộp về đúng khoá; văn bản trùng bỏ bản lạc; khoá khác cùng tên “Level” không bị đụng
+  {const r=await p.evaluate(async()=>{const mk=async(id,nm,al,x)=>{const t=Object.assign({id,name:nm,album:al,size:0,loc:true,subs:{},added:Date.now(),lg:effLg()},x||{});tracks.push(t);await putMeta0(t);return t;};
+      for(let i=1;i<=3;i++)await mk('sx'+i,'Kiss '+i,'EEX / LvlZ / 1.2.A kiss');await mk('sx4','Race 1','EEX / LvlZ / 1.8.Race');await mk('sx5','The Race Text','EEX / LvlZ / 1.8.Race',{textOnly:true,noAudio:true,docGids:['g1']});
+      await mk('sx6','Flow 1','FLX / LvlZ / 2.1.Other');
+      const a=await mk('sy1','A kiss Text','LvlZ / 1.2.A kiss',{textOnly:true,noAudio:true,docGids:['g2']});await mk('sy2','The Race Text','LvlZ / 1.8.Race',{textOnly:true,noAudio:true,docGids:['g1']});
+      albStrayFix.sig=null;await albStrayFix();
+      return {a:a.album,dupGone:!tracks.some(t=>t.id==='sy2'),flow:tracks.find(t=>t.id==='sx6').album,stray:tracks.filter(t=>/^LvlZ( |$)/.test(t.album||'')).length};});
+    check('gộp thư mục lạc về đúng khoá học',r.a==='EEX / LvlZ / 1.2.A kiss'&&r.dupGone&&r.flow==='FLX / LvlZ / 2.1.Other'&&r.stray===0,JSON.stringify(r));}
   // xuất cả khoá: thư mục ngoài cùng = tên khoá học trên app; thứ tự thư mục Tập 2 trước Tập 10 (thêm số 0); bài đánh số theo thứ tự trên app trong từng thư mục
   {const r=await p.evaluate(async()=>{const L=[];S.lists=(S.lists||[]).concat([{id:'lcx',name:'📚 Kinh Tạng Pali',lg:effLg()}]);S.unitList=Object.assign(S.unitList||{},{'Nikaya Goc / Tap 2':'lcx','Nikaya Goc / Tap 10':'lcx'});
       const mk=(id,nm,al)=>{const t={id,name:nm,album:al,size:0,loc:false,subs:{},added:Date.now(),lg:effLg(),web:{url:'https://media.test/mp3/'+id+'.mp3'}};tracks.push(t);return putMeta0(t);};
