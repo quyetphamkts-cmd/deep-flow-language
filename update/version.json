@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.31",
+  "ver": "1.0.5-beta.32",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.32",
+      "d": "02/12/2026",
+      "items": [
+        "Xuất máy nghe nhạc: thư mục ngoài cùng lấy đúng tên mục được chọn để xuất (khoá học, thư mục hay thư mục con), bên trong giữ cấu trúc như trên app"
+      ]
+    },
     {
       "v": "1.0.5-beta.31",
       "d": "02/12/2026",
