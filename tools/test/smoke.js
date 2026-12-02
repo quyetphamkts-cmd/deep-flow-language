@@ -117,6 +117,10 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
     const audio=(r.zipped||[]).filter(n=>/\.(mp3|flac|wav)$/.test(n));
     check('xuất khoá có bài web chưa tải: đủ 3 bài âm thanh',audio.length===3&&r.loc&&r.loc.every(Boolean),JSON.stringify(r));
     check('xuất: tên file không bị đuôi .mp3.mp3',!(r.zipped||[]).some(n=>/\.mp3\.(mp3|lrc)$/.test(n)),JSON.stringify(r.zipped));}
+  {const r=await p.evaluate(async()=>{try{renderLib();}catch(e){}const ids=['wx1','wx2','wx3'];const html=$('#libList').innerHTML;
+      return {n:ids.filter(id=>{const e=document.querySelector('.trk[data-id="'+id+'"]');return e&&e.querySelector('.dlok');}).length,shown:ids.filter(id=>document.querySelector('.trk[data-id="'+id+'"]')).length,
+        tpl:ids.every(id=>{const t=tracks.find(x=>x.id===id);return t&&(t.web&&isLocal(t));})};});
+    check('bài tải về khi xuất: hiện biểu tượng đã tải',r.tpl&&r.shown===3&&r.n===3,JSON.stringify(r));}
   // 2 khoá tên đầu giống nhau (Tịnh độ / Tinh hoa Nikaya) → mỗi khoá 1 thư mục riêng, giữ cấu trúc thư mục như trên app, E-Book cũng vậy
   {const r=await p.evaluate(async()=>{const L=[];const mk=(id,nm,al)=>{const t={id,name:nm,album:al,size:0,loc:false,subs:{},added:Date.now(),lg:effLg(),web:{url:'https://media.test/mp3/'+id+'.mp3'}};tracks.push(t);L.push(t);return putMeta0(t);};
       await mk('cs1','Bai A','Tịnh độ / Tập 1');await mk('cs2','Bai B','Tinh hoa Nikaya / Tập 1');await mk('cs3','Bai C','Tinh hoa Nikaya / Tập 1 / Phần 2');
