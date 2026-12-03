@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.38",
+  "ver": "1.0.5-beta.39",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.39",
+      "d": "03/12/2026",
+      "items": [
+        "Xuất máy nghe nhạc: số thứ tự bài chạy liên tục cho cả lần xuất (thư mục 1: 001–003, thư mục 2 tiếp 004…), không đánh lại từ 001 ở mỗi thư mục"
+      ]
+    },
     {
       "v": "1.0.5-beta.38",
       "d": "03/12/2026",

@@ -126,7 +126,7 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       await mk('cs1','Bai A','Tịnh độ / Tập 1');await mk('cs2','Bai B','Tinh hoa Nikaya / Tập 1');await mk('cs3','Bai C','Tinh hoa Nikaya / Tập 1 / Phần 2');
       let zipped=null;const mz=mxZip;mxZip=async(files)=>{zipped=files.map(f=>f.name);return new Blob(['x']);};
       try{await Promise.race([mxExport(L,'X',null,null,{dest:'zip'}),new Promise((_,rj)=>setTimeout(()=>rj(new Error('treo — có hộp hỏi?')),20000))]);}catch(e){return {err:String(e.message||e)};}finally{mxZip=mz;}return {zipped};});
-    const z=r.zipped||[];const want=['Music/X/Tinh do/Tap 1/001 Bai A.mp3','Music/X/Tinh hoa Nikaya/Tap 1/001 Bai B.mp3','Music/X/Tinh hoa Nikaya/Tap 1/Phan 2/001 Bai C.mp3'];
+    const z=r.zipped||[];const want=['Music/X/Tinh do/Tap 1/001 Bai A.mp3','Music/X/Tinh hoa Nikaya/Tap 1/002 Bai B.mp3','Music/X/Tinh hoa Nikaya/Tap 1/Phan 2/003 Bai C.mp3'];
     check('xuất: giữ cấu trúc khoá / thư mục như trên app, không lẫn khoá',want.every(w=>z.includes(w)),JSON.stringify(r));
     check('xuất gọn: không hỏi gì, chỉ có file âm thanh (không .lrc / E-Book)',z.length===3&&z.every(n=>n.endsWith('.mp3')),JSON.stringify(r));}
   // thẻ ID3: tên bài không có “.mp3”, album = đường dẫn thư mục (không gộp lẫn), bỏ thẻ ID3v1 cũ ở cuối file
@@ -173,9 +173,9 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       const alb=await one(ts.filter(t=>t.album==='Nikaya Goc / Tap 2'),'Nikaya Goc / Tap 2',undefined,{k:'album',r:'Nikaya Goc / Tap 2'});
       const par=await one(ts,'Nikaya Goc','Nikaya Goc',{k:'path',r:'Nikaya Goc'});
       return {zipped,sub,alb,par};});
-    check('xuất 1 thư mục: thư mục ngoài cùng = thư mục được chọn',JSON.stringify(r.sub)==='["Music/Tap 10/001 Bai X.mp3"]'&&JSON.stringify(r.alb)==='["Music/Tap 2/001 Bai 1.mp3","Music/Tap 2/002 Bai 2.mp3"]'&&JSON.stringify(r.par)==='["Music/Nikaya Goc/Tap 2/001 Bai 1.mp3","Music/Nikaya Goc/Tap 2/002 Bai 2.mp3","Music/Nikaya Goc/Tap 10/001 Bai X.mp3"]',JSON.stringify(r));
+    check('xuất 1 thư mục: thư mục ngoài cùng = thư mục được chọn',JSON.stringify(r.sub)==='["Music/Tap 10/001 Bai X.mp3"]'&&JSON.stringify(r.alb)==='["Music/Tap 2/001 Bai 1.mp3","Music/Tap 2/002 Bai 2.mp3"]'&&JSON.stringify(r.par)==='["Music/Nikaya Goc/Tap 2/001 Bai 1.mp3","Music/Nikaya Goc/Tap 2/002 Bai 2.mp3","Music/Nikaya Goc/Tap 10/003 Bai X.mp3"]',JSON.stringify(r));
     const z=(r.zipped||[]).filter(n=>n.startsWith('Music/'));
-    check('xuất khoá: thư mục ngoài = tên khoá, bên trong giữ nguyên tên/cấp thư mục, bài theo thứ tự app',JSON.stringify(z.filter(n=>n.endsWith('.mp3')))===JSON.stringify(['Music/Kinh Tang Pali/Nikaya Goc/Tap 2/001 Bai 1.mp3','Music/Kinh Tang Pali/Nikaya Goc/Tap 2/002 Bai 2.mp3','Music/Kinh Tang Pali/Nikaya Goc/Tap 10/001 Bai X.mp3']),JSON.stringify(r));}
+    check('xuất khoá: thư mục ngoài = tên khoá, bên trong giữ nguyên tên/cấp thư mục, bài theo thứ tự app',JSON.stringify(z.filter(n=>n.endsWith('.mp3')))===JSON.stringify(['Music/Kinh Tang Pali/Nikaya Goc/Tap 2/001 Bai 1.mp3','Music/Kinh Tang Pali/Nikaya Goc/Tap 2/002 Bai 2.mp3','Music/Kinh Tang Pali/Nikaya Goc/Tap 10/003 Bai X.mp3']),JSON.stringify(r));}
   {const r=await p.evaluate(async()=>{S.lists=(S.lists||[]).concat([{id:'lcy',name:'Tinh hoa Nikaya',lg:effLg()}]);S.unitList=Object.assign(S.unitList||{},{'Tinh hoa Nikaya / Tập 1':'lcy'});
       const t={id:'ky1',name:'Bai Y',album:'Tinh hoa Nikaya / Tập 1',size:0,loc:false,subs:{},added:Date.now(),lg:effLg(),web:{url:'https://media.test/mp3/ky1.mp3'}};tracks.push(t);await putMeta0(t);
       let z=null;const m2=mxZip;mxZip=async(files)=>{z=files.map(f=>f.name).filter(n=>n.endsWith('.mp3'));return new Blob(['x']);};try{await mxExport([t],'Tinh hoa Nikaya',undefined,{k:'list',r:'lcy'},{quiet:true,dest:'zip',mode:'en',au:'orig'});}finally{mxZip=m2;}return z;});
