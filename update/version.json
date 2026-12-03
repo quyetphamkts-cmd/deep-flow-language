@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.39",
+  "ver": "1.0.5-beta.40",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.40",
+      "d": "03/12/2026",
+      "items": [
+        "Dọn danh sách bài: bài nghe trùng tên trong cùng thư mục được gộp (giữ bản đang học, chuyển phụ đề / tiến độ sang); mục văn bản “Text / Article” từ Drive không còn nằm trong danh sách mà gắn vào bài nghe tương ứng (bài “… Audio”) để mở ở phần phụ đề"
+      ]
+    },
     {
       "v": "1.0.5-beta.39",
       "d": "03/12/2026",

@@ -161,6 +161,16 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       albStrayFix.sig=null;await albStrayFix();
       return {a:a.album,dupGone:!tracks.some(t=>t.id==='sy2'),flow:tracks.find(t=>t.id==='sx6').album,stray:tracks.filter(t=>/^LvlZ( |$)/.test(t.album||'')).length};});
     check('gộp thư mục lạc về đúng khoá học',r.a==='EEX / LvlZ / 1.2.A kiss'&&r.dupGone&&r.flow==='FLX / LvlZ / 2.1.Other'&&r.stray===0,JSON.stringify(r));}
+  // bài trùng tên trong cùng thư mục → gộp; mục “Text” → gắn vào bài “Audio” (mở ở phụ đề), không còn trong danh sách
+  {const r=await p.evaluate(async()=>{const mk=async(id,nm,x)=>{const t=Object.assign({id,name:nm,album:'EEQ / Level 2 / 2.1.Bad choices',size:1000,loc:true,subs:{},added:Date.now(),lg:effLg()},x||{});tracks.push(t);await putMeta0(t);return t;};
+      const v1=await mk('dq1','Bad Choices Vocab',{size:5000,subs:{main:'1\n00:00:00,000 --> 00:00:01,000\nhi\n'},st:{sec:600,plays:3}});await mk('dq2','Bad Choices Vocab',{size:5000});
+      const au=await mk('dq3','Bad Choices Audio',{size:7000});await mk('dq4','Bad Choices Audio',{size:7000});
+      for(let i=0;i<3;i++)await mk('dqt'+i,'Bad Choices Text',{textOnly:true,noAudio:true,loc:false,size:0,doc:'Hello this is the article text.',docPdf:true,docGids:['gq'+i]});
+      const other=await mk('dq9','Story Q',{album:'EEQ / Other',size:10,textOnly:true,noAudio:true,doc:'x'}); // bài đọc không từ Drive → giữ nguyên
+      albStrayFix.sig=null;await albStrayFix();
+      const L=tracks.filter(t=>t.album==='EEQ / Level 2 / 2.1.Bad choices');const a=L.find(t=>t.name==='Bad Choices Audio');
+      return {names:L.map(t=>t.name).sort(),vocabKeep:L.filter(t=>t.name==='Bad Choices Vocab').map(t=>t.id),doc:a&&a.doc,gids:a&&(a.docGids||[]).length,other:tracks.includes(other)};});
+    check('dọn danh sách: gộp bài trùng, văn bản Text gắn vào bài Audio',JSON.stringify(r.names)==='["Bad Choices Audio","Bad Choices Vocab"]'&&JSON.stringify(r.vocabKeep)==='["dq1"]'&&r.doc==='Hello this is the article text.'&&r.gids===3&&r.other,JSON.stringify(r));}
   // xuất cả khoá: thư mục ngoài cùng = tên khoá học trên app; thứ tự thư mục Tập 2 trước Tập 10 (thêm số 0); bài đánh số theo thứ tự trên app trong từng thư mục
   {const r=await p.evaluate(async()=>{const L=[];S.lists=(S.lists||[]).concat([{id:'lcx',name:'📚 Kinh Tạng Pali',lg:effLg()}]);S.unitList=Object.assign(S.unitList||{},{'Nikaya Goc / Tap 2':'lcx','Nikaya Goc / Tap 10':'lcx'});
       const mk=(id,nm,al)=>{const t={id,name:nm,album:al,size:0,loc:false,subs:{},added:Date.now(),lg:effLg(),web:{url:'https://media.test/mp3/'+id+'.mp3'}};tracks.push(t);return putMeta0(t);};
