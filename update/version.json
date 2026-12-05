@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.41",
+  "ver": "1.0.5-beta.42",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.42",
+      "d": "05/12/2026",
+      "items": [
+        "Bấm giữ nút ▶/⏸ để chọn kiểu nghe: Phát tiếng Anh (theo ngôn ngữ đang học) / Phát song ngữ / Phát tiếng Việt (bỏ khỏi bảng Chế độ phát); dọn bài trùng an toàn hơn: chỉ gộp khi chắc chắn cùng 1 file (cùng file Drive, cùng link, cùng dung lượng) và bản bỏ đi nằm trong Thùng rác để khôi phục được"
+      ]
+    },
     {
       "v": "1.0.5-beta.41",
       "d": "05/12/2026",

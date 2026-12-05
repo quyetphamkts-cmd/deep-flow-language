@@ -114,14 +114,21 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       for(let i=0;i<60;i++){await new Promise(z=>setTimeout(z,250));if(!spellBusy92&&$('#nsUndo92'))break;}
       const res={seg:!!(t.subs&&t.subs.mainOrig),n:buildCuesFrom(t).length,undo:!!$('#nsUndo92'),tx:$('#pasteTx').value.includes('Hello everyone and welcome to the lesson.')};closeModals();return res;});
     check('✨ Chính tả gồm phân đoạn tự nhiên + nút về gốc',r.seg&&r.n===4&&r.undo&&r.tx,JSON.stringify(r));}
-  // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng; chế độ nghe nằm trong Chế độ phát
-  {const r=await p.evaluate(async()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
-      const ids=B.map(b=>b.id),tops=[...new Set(B.map(b=>Math.round(b.getBoundingClientRect().top)))];
-      openRep();const lm=[...document.querySelectorAll('#lmList [data-lm]')].map(b=>b.dataset.lm);
-      document.querySelector('#lmList [data-lm="bi"]').click();const bi=S.viEcho&&!S.viOnly;document.querySelector('#lmList [data-lm="vi"]').click();const vi=S.viOnly&&!S.viEcho;
-      document.querySelector('#lmList [data-lm="orig"]').click();const og=!S.viOnly&&!S.viEcho;const lab=document.querySelector('#lmList [data-lm="orig"]').textContent;closeModals();
-      return {ids,rows:tops.length,lm,bi,vi,og,lab};});
-    check('trình phát: 5 nút 1 hàng đúng thứ tự + chế độ nghe trong Chế độ phát',JSON.stringify(r.ids)==='["cLoop","cRate","cMode","cSub","bRep"]'&&r.rows===1&&r.bi&&r.vi&&r.og&&/Phát (tiếng Anh|âm thanh gốc)/.test(r.lab),JSON.stringify(r));}
+  // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng
+  {const r=await p.evaluate(()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
+      return {ids:B.map(b=>b.id).filter(x=>x!=='cMic'),rows:new Set(B.map(b=>Math.round(b.getBoundingClientRect().top))).size};});
+    check('trình phát: 5 nút 1 hàng đúng thứ tự',JSON.stringify(r.ids)==='["cLoop","cRate","cMode","cSub","bRep"]'&&r.rows===1,JSON.stringify(r));}
+  // bấm giữ nút ▶/⏸ → chọn kiểu nghe (không phát/dừng); chạm thường vẫn phát/dừng
+  {await p.evaluate(()=>{closeModals();document.querySelector('nav button[data-v="vPlay"]').click();});await p.waitForTimeout(400);
+    const bb=await p.evaluate(()=>{const r=$('#bPlay').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,vis:r.width>0};});
+    let r={vis:bb.vis};if(bb.vis){const cdp=await p.context().newCDPSession(p);const tp=[{x:bb.x,y:bb.y}];
+      const paused0=await p.evaluate(()=>audio.paused);
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:tp});await p.waitForTimeout(800);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(400);
+      r=await p.evaluate(()=>{const bs=[...document.querySelectorAll('#sheetBox button')].filter(b=>b.getClientRects().length).map(b=>b.textContent);return {h:$('#sheetBox h3')&&$('#sheetBox h3').textContent,bs,paused:audio.paused,html:$('#sheetBox').innerHTML.slice(0,300)};});
+      r.same=r.paused===paused0;
+      if(r.bs.length){await p.evaluate(()=>{[...document.querySelectorAll('#sheetBox button')].find(b=>/Phát song ngữ/.test(b.textContent)).click();});await p.waitForTimeout(400);r.bi=await p.evaluate(()=>S.viEcho&&!S.viOnly);await p.evaluate(()=>{lmSet('orig');closeModals();});}
+      r.rep=await p.evaluate(()=>{openRep();const x=!!document.querySelector('#repBody [data-lm]');closeModals();return x;});}
+    check('giữ nút ▶/⏸: chọn Phát tiếng Anh / song ngữ / tiếng Việt',r.h==='Nghe'&&r.bs.some(x=>/Phát (tiếng Anh|âm thanh gốc)/.test(x))&&r.bs.some(x=>/Phát song ngữ/.test(x))&&r.bs.some(x=>/Phát tiếng Việt/.test(x))&&r.same&&r.bi&&!r.rep,JSON.stringify(r));}
   // xuất cả khoá có bài nghe từ web chưa tải: phải tự tải về rồi xuất đủ bài; tên file không bị “.mp3.mp3”
   {const r=await p.evaluate(async()=>{const id0='wx';const L=[];for(let k=1;k<=3;k++){const t={id:id0+k,name:'0'+k+' Bai web.mp3',album:'Web Course / Tap '+(k<3?1:2),size:0,loc:false,subs:{},added:Date.now()+k,lg:effLg(),web:{url:'https://media.test/mp3/w'+k+'.mp3'}};await putMeta0(t);tracks.push(t);L.push(t);}
       let zipped=null;const mz=mxZip;mxZip=async(files,onP)=>{zipped=files.map(f=>f.name);return new Blob(['x']);};const dl=window.mxDownload;
