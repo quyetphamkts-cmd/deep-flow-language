@@ -109,6 +109,19 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       const ok=await natSeg(t);const C=buildCuesFrom(t);return {ok,n:C.length,first:C[0]&&C[0].en,firstS:C[0]&&C[0].s,lastE:C[C.length-1]&&C[C.length-1].e,how:t.natSeg,orig:!!t.subs.mainOrig};});
     check('phân đoạn tự nhiên: nối mảnh thành câu trọn vẹn',r.ok&&r.n===4&&r.first==='Hello everyone and welcome to the lesson.'&&Math.abs(r.firstS-0)<0.01&&Math.abs(r.lastE-13.9)<0.01&&r.how===2&&r.orig,JSON.stringify(r));
     const u=await p.evaluate(async()=>{const t=tracks.find(x=>x.id==='ns1');await natSegUndo(t);return buildCuesFrom(t).length;});check('phân đoạn: quay về gốc',u===1,'còn '+u+' đoạn');}
+  // ✨ Chính tả: AI phân đoạn lại cả bài cho tự nhiên rồi soát chính tả; có nút về phân đoạn gốc
+  {const r=await p.evaluate(async()=>{const t=tracks.find(x=>x.id==='ns1');delete t.natSeg;openLessonText(t);$('#lessonSpell92').click();
+      for(let i=0;i<60;i++){await new Promise(z=>setTimeout(z,250));if(!spellBusy92&&$('#nsUndo92'))break;}
+      const res={seg:!!(t.subs&&t.subs.mainOrig),n:buildCuesFrom(t).length,undo:!!$('#nsUndo92'),tx:$('#pasteTx').value.includes('Hello everyone and welcome to the lesson.')};closeModals();return res;});
+    check('✨ Chính tả gồm phân đoạn tự nhiên + nút về gốc',r.seg&&r.n===4&&r.undo&&r.tx,JSON.stringify(r));}
+  // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng; chế độ nghe nằm trong Chế độ phát
+  {const r=await p.evaluate(async()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
+      const ids=B.map(b=>b.id),tops=[...new Set(B.map(b=>Math.round(b.getBoundingClientRect().top)))];
+      openRep();const lm=[...document.querySelectorAll('#lmList [data-lm]')].map(b=>b.dataset.lm);
+      document.querySelector('#lmList [data-lm="bi"]').click();const bi=S.viEcho&&!S.viOnly;document.querySelector('#lmList [data-lm="vi"]').click();const vi=S.viOnly&&!S.viEcho;
+      document.querySelector('#lmList [data-lm="orig"]').click();const og=!S.viOnly&&!S.viEcho;const lab=document.querySelector('#lmList [data-lm="orig"]').textContent;closeModals();
+      return {ids,rows:tops.length,lm,bi,vi,og,lab};});
+    check('trình phát: 5 nút 1 hàng đúng thứ tự + chế độ nghe trong Chế độ phát',JSON.stringify(r.ids)==='["cLoop","cRate","cMode","cSub","bRep"]'&&r.rows===1&&r.bi&&r.vi&&r.og&&/Phát (tiếng Anh|âm thanh gốc)/.test(r.lab),JSON.stringify(r));}
   // xuất cả khoá có bài nghe từ web chưa tải: phải tự tải về rồi xuất đủ bài; tên file không bị “.mp3.mp3”
   {const r=await p.evaluate(async()=>{const id0='wx';const L=[];for(let k=1;k<=3;k++){const t={id:id0+k,name:'0'+k+' Bai web.mp3',album:'Web Course / Tap '+(k<3?1:2),size:0,loc:false,subs:{},added:Date.now()+k,lg:effLg(),web:{url:'https://media.test/mp3/w'+k+'.mp3'}};await putMeta0(t);tracks.push(t);L.push(t);}
       let zipped=null;const mz=mxZip;mxZip=async(files,onP)=>{zipped=files.map(f=>f.name);return new Blob(['x']);};const dl=window.mxDownload;
