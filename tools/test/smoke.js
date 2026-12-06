@@ -134,6 +134,11 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       const t={id:'sf1',name:'SF test',album:'SF',size:0,loc:true,subs:{main:srt},added:Date.now(),lg:'en',natSeg:1};tracks.push(t);await putMeta0(t);
       const ok=await subFix(t);return {ok,main:t.subs.main,flag:t.subFix,again:await subFix(t)};});
     check('tự sửa phụ đề: bỏ “uh”, giữ mốc thời gian',r.ok&&!/\buh\b/.test(r.main)&&r.main.includes('00:00:02,000 --> 00:00:04,000')&&r.main.includes('Okay, and then we see the word approximately.')&&r.flag===1&&r.again===false,JSON.stringify(r));}
+  // 📥 Tải bài học về máy: tải cả bài từ trang web (Diệu Pháp Âm), không báo “đã có đủ” khi còn bài chưa tải
+  {const r=await p.evaluate(async()=>{const mk=async(id)=>{const t={id,name:id+'.mp3',album:'DLW / Tap 3',size:0,loc:false,subs:{},added:Date.now(),lg:effLg(),web:{url:'https://media.test/mp3/'+id+'.mp3'}};tracks.push(t);await putMeta0(t);return t;};
+      const L=[await mk('dw1'),await mk('dw2')];let msgs=[];const t0=toast;toast=(m)=>{msgs.push(String(m));};try{await folderDownload('DLW');}finally{toast=t0;}
+      return {loc:L.map(isLocal),msgs};});
+    check('Tải thư mục về máy: gồm cả bài từ web',r.loc.every(Boolean)&&r.msgs.some(m=>/Đã tải đủ 2 bài/.test(m))&&!r.msgs.some(m=>/đã có đủ/.test(m)),JSON.stringify(r));}
   // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng
   {const r=await p.evaluate(()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
       return {ids:B.map(b=>b.id).filter(x=>x!=='cMic'),rows:new Set(B.map(b=>Math.round(b.getBoundingClientRect().top))).size};});
