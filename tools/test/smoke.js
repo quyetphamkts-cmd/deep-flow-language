@@ -147,11 +147,11 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       // danh sách bài: 3 bài trong 1 thư mục, nghe hết cả 3 mới tick ngày hôm nay
       const mk=async(id,nm)=>{const t={id,name:nm,album:'PLX / Day',size:100,loc:true,subs:{},added:Date.now(),lg:effLg()};tracks.push(t);await putMeta0(t);return t;};
       const A=[await mk('pl1','Bai 1'),await mk('pl2','Bai 2'),await mk('pl3','Bai 3')];cur=A[0];
-      $('#cList').click();await new Promise(z=>setTimeout(z,100));out.n=document.querySelectorAll('#sheetBox .plRow').length;out.days=document.querySelectorAll('#sheetBox .plD').length;
+      $('#cList').click();await new Promise(z=>setTimeout(z,100));out.n=document.querySelectorAll('#sheetBox .plRow').length;out.days=document.querySelectorAll('#sheetBox .plD').length;{S.albDays=S.albDays||{};const o=S.albDays['PLX / Day']=S.albDays['PLX / Day']||{};for(let i=1;i<=9;i++){const x=new Date();x.setDate(x.getDate()-i*2);o[gdk(x)]={ids:['pl1']};}closeModals();$('#cList').click();await new Promise(z=>setTimeout(z,100));out.days7=document.querySelectorAll('#sheetBox .plD').length;out.noClose=![...document.querySelectorAll('#sheetBox button')].some(b=>/Đóng/.test(b.textContent));}
       plMark(A[0]);plMark(A[1]);const td=gdk(new Date());out.partial=!(plDay('PLX / Day',td)||{}).ok;plMark(A[2]);out.ok=!!(plDay('PLX / Day',td)||{}).ok;
       out.tick=!!document.querySelector('#sheetBox .plD.td.ok');closeModals();cur=null;
       return out;});
-    check('trang Nghe: ⚙ phụ đề/ngôn ngữ, ☰ danh sách + tick ngày nghe trọn',r.gear&&JSON.stringify(r.rows)==='["en","bi","off"]'&&r.off&&r.bi&&r.lang&&r.n===3&&r.days===14&&r.partial&&r.ok&&r.tick,JSON.stringify(r));
+    check('trang Nghe: ⚙ phụ đề/ngôn ngữ, ☰ danh sách + tick ngày nghe trọn',r.gear&&JSON.stringify(r.rows)==='["en","bi","off"]'&&r.off&&r.bi&&r.lang&&r.n===3&&r.days===1&&r.days7===7&&r.noClose&&r.partial&&r.ok&&r.tick,JSON.stringify(r));
     const k=await p.evaluate(async()=>{const t={id:'sk1',name:'Seek test',album:'SK',size:1,loc:true,subs:{},added:Date.now(),lg:effLg()};tracks.push(t);await putMeta0(t);await putAudio(t.id,await (await fetch('https://media.test/long60.wav')).blob());await loadTrack(t,false);for(let i=0;i<30&&!(audio.duration>20);i++)await new Promise(z=>setTimeout(z,200));audio.currentTime=20;await new Promise(z=>setTimeout(z,200));
       $('#bNextS').click();await new Promise(z=>setTimeout(z,200));const a=audio.currentTime;$('#bPrevS').click();$('#bPrevS').click();await new Promise(z=>setTimeout(z,200));return {a,b:audio.currentTime,d:audio.duration};});
     check('nút tua tới/lui 10 giây',Math.abs(k.a-30)<1&&Math.abs(k.b-10)<1,JSON.stringify(k));}
