@@ -115,6 +115,18 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       for(let i=0;i<60;i++){await new Promise(z=>setTimeout(z,250));if(!spellBusy92&&$('#nsUndo92'))break;}
       const res={seg:!!(t.subs&&t.subs.mainOrig),n:buildCuesFrom(t).length,undo:!!$('#nsUndo92'),tx:$('#pasteTx').value.includes('Hello everyone and welcome to the lesson.')};closeModals();return res;});
     check('✨ Chính tả gồm phân đoạn tự nhiên + nút về gốc',r.seg&&r.n===4&&r.undo&&r.tx,JSON.stringify(r));}
+  // ⚙ không còn nút Đóng / Dịch lại; Văn bản hiển thị theo cài đặt phụ đề (lời dịch chữ nhỏ, màu khác); ✨ Chính tả · Dịch lại gọi dịch lại theo ngữ cảnh
+  {const r=await p.evaluate(async()=>{const srt=(L)=>L.map((x,k)=>`${k+1}\n00:00:0${k*2},000 --> 00:00:0${k*2+1},500\n${x}\n`).join('\n');
+      const t={id:'pv1',name:'PV test',album:'PV',size:0,loc:true,subs:{main:srt(['Hello there.','How are you?']),vi:srt(['Xin chào.','Bạn khoẻ không?'])},added:Date.now(),lg:'en'};tracks.push(t);await putMeta0(t);
+      pSetOpen('sub');const gearBtns=[...document.querySelectorAll('#sheetBox button')].map(b=>b.textContent);closeModals();
+      setSub('bi');openLessonText(t);const biV=document.querySelectorAll('#pasteView .pvV').length,taHid=$('#pasteTx').hidden;
+      const g1=getComputedStyle(document.querySelector('#pasteView .pvV')),g2=getComputedStyle(document.querySelector('#pasteView .pvL')),cV={fontSize:g1.fontSize,color:g1.color},cL={fontSize:g2.fontSize,color:g2.color};
+      setSub('en');const enV=document.querySelectorAll('#pasteView .pvV').length,enL=document.querySelectorAll('#pasteView .pvL').length;
+      $('#lessonEdit').click();const edit=!$('#pasteTx').hidden&&$('#pasteView').hidden;lessonEditing(false);
+      const dh0=DHM;DHM=false;let called=0;const tr0=trRedo;trRedo=async()=>{called++;};const ns0=natSeg;natSeg=async()=>false;
+      $('#lessonSpell92').click();for(let i=0;i<40&&(spellBusy92||!called);i++)await new Promise(z=>setTimeout(z,200));trRedo=tr0;natSeg=ns0;DHM=dh0;closeModals();setSub('bi');
+      return {gearBtns,biV,taHid,sz:[parseFloat(cL.fontSize),parseFloat(cV.fontSize)],col:cV.color!==cL.color,enV,enL,edit,called,lab:$('#lessonSpell92').textContent};});
+    check('Văn bản theo cài đặt phụ đề + ✨ Chính tả · Dịch lại',!r.gearBtns.some(x=>/Đóng|Dịch lại/.test(x))&&r.biV===2&&r.taHid&&r.sz[1]<r.sz[0]&&r.col&&r.enV===0&&r.enL===2&&r.edit&&r.called===1&&/Dịch/.test(r.lab),JSON.stringify(r));}
   // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng
   {const r=await p.evaluate(()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
       return {ids:B.map(b=>b.id).filter(x=>x!=='cMic'),rows:new Set(B.map(b=>Math.round(b.getBoundingClientRect().top))).size};});
