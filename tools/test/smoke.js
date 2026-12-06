@@ -15,7 +15,9 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
     if(u.includes('media.test/long60'))return r.fulfill({status:200,contentType:'audio/wav',body:mkWav(60)});
     if(u.includes('media.test'))return r.fulfill({status:200,contentType:'audio/wav',body:wav});
     if(u.includes('generativelanguage.googleapis.com')&&r.request().method()==='POST'){let body={};try{body=JSON.parse(r.request().postData()||'{}');}catch(e){}const pr=((body.contents||[])[0]||{}).parts?.[0]?.text||'';
-      let out='{}';const m=pr.split('Văn bản:\n')[1];if(m){const segs=m.trim().match(/[^.?!]+[.?!]?/g).map(x=>x.trim()).filter(Boolean);out=JSON.stringify({s:segs});}
+      let out='{}';const m=pr.split('Văn bản:\n')[1];
+      if(/^Bạn sửa phụ đề/.test(pr)){const fx=[];for(const ln of pr.split('\n')){const mm=ln.match(/^(\d+)\t(.*)$/);if(mm&&/\buh\b/.test(mm[2]))fx.push({line:+mm[1],from:'uh ',to:''});if(mm&&/  teh /.test(' '+mm[2]+' '))fx.push({line:+mm[1],from:'teh',to:'the'});}out=JSON.stringify({fixes:fx});}
+      else if(m){const segs=m.trim().match(/[^.?!]+[.?!]?/g).map(x=>x.trim()).filter(Boolean);out=JSON.stringify({s:segs});}
       else if(/Dịch|dịch|translate/i.test(pr)){const L=(pr.match(/\[[\s\S]*\]/)||['[]'])[0];let arr=[];try{arr=JSON.parse(L);}catch(e){}out=JSON.stringify(arr.map(x=>'VI: '+x));}
       return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({candidates:[{content:{parts:[{text:out}]}}]})});}
     if(u.includes('api.github.com')&&u.includes('korva'))return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({assets:['gia_bao','khanh_vy','bao_kim'].map(v=>({name:'sample_'+v+'.mp3',browser_download_url:'https://media.test/s_'+v+'.wav',size:1000}))})});
@@ -125,8 +127,13 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       $('#lessonEdit').click();const edit=!$('#pasteTx').hidden&&$('#pasteView').hidden;lessonEditing(false);
       const dh0=DHM;DHM=false;let called=0;const tr0=trRedo;trRedo=async()=>{called++;};const ns0=natSeg;natSeg=async()=>false;
       $('#lessonSpell92').click();for(let i=0;i<40&&(spellBusy92||!called);i++)await new Promise(z=>setTimeout(z,200));trRedo=tr0;natSeg=ns0;DHM=dh0;closeModals();setSub('bi');
-      return {gearBtns,biV,taHid,sz:[parseFloat(cL.fontSize),parseFloat(cV.fontSize)],col:cV.color!==cL.color,enV,enL,edit,called,lab:$('#lessonSpell92').textContent};});
-    check('Văn bản theo cài đặt phụ đề + ✨ Chính tả · Dịch lại',!r.gearBtns.some(x=>/Đóng|Dịch lại/.test(x))&&r.biV===2&&r.taHid&&r.sz[1]<r.sz[0]&&r.col&&r.enV===0&&r.enL===2&&r.edit&&r.called===1&&/Dịch/.test(r.lab),JSON.stringify(r));}
+      return {noEdit:!$('#lessonEdit').getClientRects().length,noClose:!$('#mPaste .pstFoot [data-close]').getClientRects().length,gearBtns,biV,taHid,sz:[parseFloat(cL.fontSize),parseFloat(cV.fontSize)],col:cV.color!==cL.color,enV,enL,edit,called,lab:$('#lessonSpell92').textContent};});
+    check('Văn bản theo cài đặt phụ đề + ✨ Chính tả · Dịch lại',!r.gearBtns.some(x=>/Đóng|Dịch lại/.test(x))&&r.biV===2&&r.taHid&&r.sz[1]<r.sz[0]&&r.col&&r.enV===0&&r.enL===2&&r.edit&&r.called===1&&/Sửa lỗi/.test(r.lab)&&r.noEdit&&r.noClose,JSON.stringify(r));}
+  // tự sửa phụ đề trước khi dịch: bỏ tiếng đệm “uh”, không đụng mốc thời gian
+  {const r=await p.evaluate(async()=>{const srt='1\n00:00:00,000 --> 00:00:02,000\nOkay, and then uh we see the word approximately.\n\n2\n00:00:02,000 --> 00:00:04,000\nApproximately means uh about.\n';
+      const t={id:'sf1',name:'SF test',album:'SF',size:0,loc:true,subs:{main:srt},added:Date.now(),lg:'en',natSeg:1};tracks.push(t);await putMeta0(t);
+      const ok=await subFix(t);return {ok,main:t.subs.main,flag:t.subFix,again:await subFix(t)};});
+    check('tự sửa phụ đề: bỏ “uh”, giữ mốc thời gian',r.ok&&!/\buh\b/.test(r.main)&&r.main.includes('00:00:02,000 --> 00:00:04,000')&&r.main.includes('Okay, and then we see the word approximately.')&&r.flag===1&&r.again===false,JSON.stringify(r));}
   // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng
   {const r=await p.evaluate(()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
       return {ids:B.map(b=>b.id).filter(x=>x!=='cMic'),rows:new Set(B.map(b=>Math.round(b.getBoundingClientRect().top))).size};});

@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.44",
+  "ver": "1.0.5-beta.45",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.45",
+      "d": "06/12/2026",
+      "items": [
+        "Văn bản bài học: bỏ nút Sửa thủ công và nút Đóng (vuốt cạnh / chạm ra ngoài để đóng), nút ✨ Sửa lỗi; phụ đề tự sửa ngay khi tạo / trước khi dịch: chính tả, dấu câu, bỏ ký tự thừa và tiếng đệm (uh, um…); chia đoạn mới: mỗi câu 1 đoạn, câu ngắn đứng riêng, lời thoại tách khỏi câu dẫn, câu dài tách theo ý — bài đã chia kiểu cũ tự chia lại khi mở"
+      ]
+    },
     {
       "v": "1.0.5-beta.44",
       "d": "06/12/2026",
