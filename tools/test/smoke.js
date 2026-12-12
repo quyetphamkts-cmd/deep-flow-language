@@ -139,6 +139,17 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       const L=[await mk('dw1'),await mk('dw2')];let msgs=[];const t0=toast;toast=(m)=>{msgs.push(String(m));};try{await folderDownload('DLW');}finally{toast=t0;}
       return {loc:L.map(isLocal),msgs};});
     check('Tải thư mục về máy: gồm cả bài từ web',r.loc.every(Boolean)&&r.msgs.some(m=>/Đã tải đủ 2 bài/.test(m))&&!r.msgs.some(m=>/đã có đủ/.test(m)),JSON.stringify(r));}
+  // luồng web tự quay về đầu bài (máy chủ không cho nối tiếp) → tự tải về máy và phát tiếp đúng chỗ
+  {const r=await p.evaluate(async()=>{const t={id:'wj1',name:'Web jump',album:'WJ',size:0,loc:false,subs:{},added:Date.now(),lg:effLg(),web:{url:'https://media.test/long60.wav'}};tracks.push(t);await putMeta0(t);
+      cur=t;audio._surl='https://media.test/long60.wav';audio.src=audio._surl;await new Promise(z=>audio.addEventListener('loadedmetadata',z,{once:true}));
+      let got=null;const f0=webSeekFix;webSeekFix=async()=>{got=WSK.want;};const D=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'currentTime');
+      audio.currentTime=30;await new Promise(z=>setTimeout(z,2800));audio.dispatchEvent(new Event('timeupdate'));
+      D.set.call(audio,0.5);audio.dispatchEvent(new Event('timeupdate'));await new Promise(z=>setTimeout(z,100));
+      // app tự tua về đầu (lặp bài) thì KHÔNG coi là lỗi
+      await new Promise(z=>setTimeout(z,6500));webSeekFix=async()=>{};WSK.want=null;
+      let got2=0;const dl0=dlog;dlog=(k,m)=>{if(/⏮/.test(String(m)))got2++;return dl0(k,m);};audio.currentTime=30;await new Promise(z=>setTimeout(z,2800));audio.dispatchEvent(new Event('timeupdate'));audio.currentTime=0;audio.dispatchEvent(new Event('timeupdate'));
+      dlog=dl0;webSeekFix=f0;audio._surl=null;cur=null;return {got,got2};});
+    check('luồng web tự về đầu → tải về rồi phát tiếp đúng chỗ',r.got!=null&&Math.abs(r.got-30)<2&&r.got2===0,JSON.stringify(r));}
   // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng
   {const r=await p.evaluate(()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
       return {ids:B.map(b=>b.id).filter(x=>x!=='cMic'),rows:new Set(B.map(b=>Math.round(b.getBoundingClientRect().top))).size};});
