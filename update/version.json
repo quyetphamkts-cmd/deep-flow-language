@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.49",
+  "ver": "1.0.5-beta.50",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.50",
+      "d": "12/12/2026",
+      "items": [
+        "Bài nghe từ web: vừa phát là tự tải về máy như trước, nay tải lỗi thì tự thử lại (sau 10 giây, 30 giây), tải xong luôn chuyển sang bản trên máy và giữ đúng chỗ đang nghe; có Wi-Fi trở lại thì tự tải tiếp"
+      ]
+    },
     {
       "v": "1.0.5-beta.49",
       "d": "12/12/2026",

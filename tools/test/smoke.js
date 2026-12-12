@@ -150,6 +150,12 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       let got2=0;const dl0=dlog;dlog=(k,m)=>{if(/⏮/.test(String(m)))got2++;return dl0(k,m);};audio.currentTime=30;await new Promise(z=>setTimeout(z,2800));audio.dispatchEvent(new Event('timeupdate'));audio.currentTime=0;audio.dispatchEvent(new Event('timeupdate'));
       dlog=dl0;webSeekFix=f0;audio._surl=null;cur=null;return {got,got2};});
     check('luồng web tự về đầu → tải về rồi phát tiếp đúng chỗ',r.got!=null&&Math.abs(r.got-30)<2&&r.got2===0,JSON.stringify(r));}
+  // phát bài web → tự tải về máy (lỗi thì thử lại), tải xong chuyển sang bản trên máy
+  {const r=await p.evaluate(async()=>{const t={id:'wb1',name:'Web bg',album:'WB',size:0,loc:false,subs:{},added:Date.now(),lg:effLg(),web:{url:'https://media.test/mp3/wb1.mp3'}};tracks.push(t);await putMeta0(t);
+      let n=0,swap=0;const d0=webDlBlob,s0=webSwapLocal;webDlBlob=async x=>{n++;if(n===1)throw new Error('Failed to fetch');return d0(x);};webSwapLocal=async()=>{swap++;};const st=setTimeout;
+      window.setTimeout=(f,ms,...a)=>st(f,Math.min(ms,50),...a);cur=t;try{await webBg(t);}finally{window.setTimeout=st;webDlBlob=d0;webSwapLocal=s0;cur=null;}
+      return {n,loc:isLocal(t),swap};});
+    check('phát bài web: tự tải về máy, lỗi thì thử lại, xong chuyển sang bản trên máy',r.n===2&&r.loc&&r.swap===1,JSON.stringify(r));}
   // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng
   {const r=await p.evaluate(()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
       return {ids:B.map(b=>b.id).filter(x=>x!=='cMic'),rows:new Set(B.map(b=>Math.round(b.getBoundingClientRect().top))).size};});
