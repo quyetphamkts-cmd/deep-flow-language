@@ -166,6 +166,18 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       renderLib();await new Promise(z=>setTimeout(z,100));const el=document.querySelector('.sect[data-sec="'+sid+'"]');const has=!!(el&&el.querySelector('.nowp'))&&el.classList.contains('curs');
       const others=[...document.querySelectorAll('.sect[data-sec]')].filter(x=>x.dataset.sec!==sid&&(x.querySelector('.nowp')||x.classList.contains('curs'))).length;cur=c0;renderLib();return {has,others,found:!!el};});
     check('khoá học đang phát hiện 🔊 ở tiêu đề',r.skip||(r.found&&r.has&&r.others===0),JSON.stringify(r));}
+  // Hẹn giờ: 2 mục riêng (Hẹn giờ tắt / Lên lịch học); lịch học chọn ngày trong tuần + số lần/ngày, mỗi lần 1 giờ + cách phát + thời lượng/số lượt
+  {const r=await p.evaluate(async()=>{delete S.studyPlan;S.studyRows60=[];$('#cMode').click();await new Promise(z=>setTimeout(z,200));
+      const tabs=[...document.querySelectorAll('#slpTabs button')].map(b=>b.textContent);const sleepVis=!$('#slpSec').hidden&&$('#studyPanel60').hidden;
+      document.querySelector('#slpTabs [data-st="study"]').click();const studyVis=$('#slpSec').hidden&&!$('#studyPanel60').hidden;
+      const n=$('#stN');n.value='3';n.dispatchEvent(new Event('change',{bubbles:true}));const slots=document.querySelectorAll('#stSlots .stSlot').length;
+      const times=[...document.querySelectorAll('#stSlots input[type=time]')].map(x=>x.value);
+      document.querySelector('#stDays [data-wd="1"]').click();// bỏ Chủ nhật
+      const lim=document.querySelector('#stSlots .stSlot[data-i="1"] select[data-k="limit"]');lim.value='count';lim.dispatchEvent(new Event('change',{bubbles:true}));
+      const cnt=document.querySelector('#stSlots .stSlot[data-i="1"] input[type=number]');cnt.value='4';cnt.dispatchEvent(new Event('change',{bubbles:true}));
+      $('#studySave60').click();await new Promise(z=>setTimeout(z,300));const R=S.studyRows60;closeModals();
+      return {tabs,sleepVis,studyVis,slots,times,rows:R.length,days:R[0]&&R[0].days,lim:R[1]&&R[1].limit,cnt:R[1]&&R[1].count};});
+    check('Hẹn giờ tắt / Lên lịch học: ngày trong tuần, số lần/ngày',r.tabs.length===2&&r.sleepVis&&r.studyVis&&r.slots===3&&new Set(r.times).size===3&&r.rows===3&&JSON.stringify(r.days)==='[2,3,4,5,6,7]'&&r.lim==='count'&&r.cnt===4,JSON.stringify(r));}
   // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng
   {const r=await p.evaluate(()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
       return {ids:B.map(b=>b.id),rows:new Set(B.map(b=>Math.round(b.getBoundingClientRect().top))).size};});

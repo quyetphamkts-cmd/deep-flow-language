@@ -28,7 +28,7 @@ public final class StudyAlarms {
             m.cancel(intent(c,i,0)); JSONObject row=rows==null?null:rows.optJSONObject(i);
             if(row==null || !row.optBoolean("enabled",true))continue;
             try {
-                long at=StudyPolicy.next(row.getString("time"), System.currentTimeMillis(), TimeZone.getDefault());
+                long at=StudyPolicy.next(row.getString("time"), System.currentTimeMillis(), TimeZone.getDefault(), row.optJSONArray("days"));
                 PendingIntent pi=intent(c,i,at);
                 if(exact(c))m.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi);
                 else m.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi);
