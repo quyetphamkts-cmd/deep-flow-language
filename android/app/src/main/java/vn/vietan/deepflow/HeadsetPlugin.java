@@ -42,6 +42,7 @@ public class HeadsetPlugin extends Plugin {
                 if (isInitialStickyBroadcast()) return;
                 String type = HeadsetReceiver.connectedType(intent);
                 if (type != null) {
+                    if (!MainActivity.isForeground && ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("autoLaunch", false)) MainActivity.wakeWeb();
                     JSObject d = new JSObject();
                     d.put("type", type);
                     notifyListeners("connected", d);
@@ -140,7 +141,10 @@ public class HeadsetPlugin extends Plugin {
     @PluginMethod
     public void setPlaying(PluginCall call) {
         if (inst != this) { call.resolve(); return; }
+        boolean was = MainActivity.playing;
         MainActivity.playing = call.getBoolean("playing", false);
+        if (MainActivity.playing || was) MainActivity.lastPlayAt = System.currentTimeMillis();
+        if (was && !MainActivity.playing && !MainActivity.isForeground) MainActivity.keepAlive();
         MainActivity.bgPlay = call.getBoolean("bg", true);
         if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).updateRendererPriority();
         try { DfWidget.refresh(getContext()); } catch (Exception ignored) {}

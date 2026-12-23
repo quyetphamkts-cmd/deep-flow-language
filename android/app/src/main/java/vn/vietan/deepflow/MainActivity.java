@@ -28,6 +28,23 @@ public class MainActivity extends BridgeActivity {
     public static volatile boolean bgWork = false;
     private static volatile MainActivity live = null;
     static void keepAlive() { MainActivity a = live; if (a != null) a.runOnUiThread(a::keepWebViewAlive); }
+    /** Lần cuối còn đang phát (ms) — tạm dừng ở nền thì vẫn giữ app nghe lệnh tai nghe thêm một lúc */
+    public static volatile long lastPlayAt = 0;
+    static final long HOLD_MS = 30 * 60 * 1000L;
+    /** App còn sống (màn hình app chưa bị huỷ) → tự phát được, không cần thông báo nhắc */
+    static boolean alive() { MainActivity a = live; return a != null && !a.bridgeDisposed && !a.rendererGone && a.bridge != null; }
+    /** Tai nghe vừa kết nối / bấm nút tai nghe khi app ở nền: đánh thức WebView để app web phát tiếp ngay */
+    static void wakeWeb() { MainActivity a = live; if (a == null) return; a.runOnUiThread(() -> {
+        if (a.rendererGone || a.bridgeDisposed || a.bridge == null) return;
+        try { a.getBridge().getWebView().onResume(); a.getBridge().getWebView().resumeTimers(); } catch (Exception ignored) {}
+        lastPlayAt = System.currentTimeMillis(); a.schedSleep(); }); }
+    private final android.os.Handler sleepH = new android.os.Handler(android.os.Looper.getMainLooper());
+    /** Hết thời gian chờ ở nền mà không phát gì → cho WebView nghỉ lại để đỡ tốn pin */
+    void schedSleep() { sleepH.removeCallbacksAndMessages(null); sleepH.postDelayed(() -> {
+        if (isForeground || playing || working || bgWork || rendererGone || bridgeDisposed || bridge == null) return;
+        if (System.currentTimeMillis() - lastPlayAt < HOLD_MS - 1000) { schedSleep(); return; }
+        try { getBridge().getWebView().onPause(); getBridge().getWebView().pauseTimers(); } catch (Exception ignored) {}
+    }, HOLD_MS); }
     /** Phiên cũ vẫn đang phát sau khi người dùng vuốt tắt app */
     private static MainActivity orphan = null;
     /** WebView bị Android đóng khi app ở nền → mở lại app thì dựng lại màn hình */
@@ -245,8 +262,10 @@ public class MainActivity extends BridgeActivity {
 
     /** Giữ JavaScript (hẹn giờ, lặp câu, chuyển bài) tiếp tục chạy khi app ở dưới nền */
     private void keepWebViewAlive() {
-        if (rendererGone || bridgeDisposed || bridge == null || !((playing && bgPlay) || working || bgWork)) return;
+        boolean recent = bgPlay && System.currentTimeMillis() - lastPlayAt < HOLD_MS;
+        if (rendererGone || bridgeDisposed || bridge == null || !((playing && bgPlay) || recent || working || bgWork)) return;
         try { getBridge().getWebView().onResume(); getBridge().getWebView().resumeTimers(); } catch (Exception ignored) {}
+        if (!playing && recent) schedSleep();
     }
 
     /** Ghi lỗi Java vào nhật ký lõi Android trước khi app bị tắt */

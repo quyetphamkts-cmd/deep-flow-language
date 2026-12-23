@@ -156,6 +156,11 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       window.setTimeout=(f,ms,...a)=>st(f,Math.min(ms,50),...a);cur=t;try{await webBg(t);}finally{window.setTimeout=st;webDlBlob=d0;webSwapLocal=s0;cur=null;}
       return {n,loc:isLocal(t),swap};});
     check('phát bài web: tự tải về máy, lỗi thì thử lại, xong chuyển sang bản trên máy',r.n===2&&r.loc&&r.swap===1,JSON.stringify(r));}
+  // kết nối tai nghe → phát tiếp đúng bài đang nghe dở (không nhảy sang bài khoá học khác)
+  {const r=await p.evaluate(async()=>{const A={id:'hp1',name:'Dang nghe',album:'HP',size:1,loc:true,subs:{},added:Date.now(),lg:effLg()},B={id:'hp2',name:'Bai khoa hoc',album:'HP2',size:1,loc:true,subs:{},added:Date.now(),lg:effLg()};tracks.push(A,B);
+      const c0=cur,m0=S.mainLessonId,h0=S.hpAuto,p0=play,l0=loadTrack;let played=0,loaded=null;play=()=>{played++;};loadTrack=async t=>{loaded=t.id;};cur=A;S.mainLessonId='hp2';S.hpAuto=true;audio.pause();
+      try{await dfHeadsetResume(true);}finally{play=p0;loadTrack=l0;cur=c0;S.mainLessonId=m0;S.hpAuto=h0;}return {played,loaded};});
+    check('tai nghe kết nối: phát tiếp đúng bài đang nghe',r.played===1&&r.loaded===null,JSON.stringify(r));}
   // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng
   {const r=await p.evaluate(()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
       return {ids:B.map(b=>b.id).filter(x=>x!=='cMic'),rows:new Set(B.map(b=>Math.round(b.getBoundingClientRect().top))).size};});

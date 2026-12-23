@@ -1,16 +1,23 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.50",
+  "ver": "1.0.5-beta.51",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
   "apk": {
-    "versionCode": 40,
-    "versionName": "1.0.2-beta.72",
+    "versionCode": 41,
+    "versionName": "1.0.2-beta.73",
     "required": false,
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.51",
+      "d": "23/12/2026",
+      "items": [
+        "Tai nghe: bật sẵn “Tự phát khi kết nối tai nghe”; app đang chạy nền thì cắm / bật tai nghe là phát tiếp ngay đúng bài đang nghe dở (không cần mở app); tạm dừng rồi trong 30 phút bấm nút trên tai nghe là phát tiếp"
+      ]
+    },
     {
       "v": "1.0.5-beta.50",
       "d": "12/12/2026",

@@ -37,7 +37,7 @@ public class HeadsetReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context ctx, Intent intent) {
         if (connectedType(intent) == null) return;
-        if (MainActivity.isForeground) return; // app đang mở: plugin Headset tự xử lý
+        if (MainActivity.isForeground || MainActivity.alive()) return; // app đang mở hoặc còn chạy nền: plugin Headset tự phát tiếp
         if (!ctx.getSharedPreferences(HeadsetPlugin.PREFS, Context.MODE_PRIVATE).getBoolean("autoLaunch", false)) return;
 
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
