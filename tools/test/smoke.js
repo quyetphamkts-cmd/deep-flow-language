@@ -163,9 +163,9 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
     check('tai nghe kết nối: phát tiếp đúng bài đang nghe',r.played===1&&r.loaded===null,JSON.stringify(r));}
   // khoá học có bài đang phát: tiêu đề khoá hiện 🔊 (kể cả khi thu gọn)
   {const r=await p.evaluate(async()=>{const c0=cur;const t=tracks.find(x=>!x.textOnly&&listOf(unitKey(x)));if(!t)return {skip:1};cur=t;const sid=listOf(unitKey(t));S.secCol=S.secCol||{};
-      renderLib();await new Promise(z=>setTimeout(z,100));const el=document.querySelector('.sect[data-sec="'+sid+'"]');const has=!!(el&&el.querySelector('.nowp'))&&el.classList.contains('curs');
+      renderLib();await new Promise(z=>setTimeout(z,100));const el=document.querySelector('.sect[data-sec="'+sid+'"]');const has=!!el&&!el.querySelector('.nowp')&&el.classList.contains('curs');
       const others=[...document.querySelectorAll('.sect[data-sec]')].filter(x=>x.dataset.sec!==sid&&(x.querySelector('.nowp')||x.classList.contains('curs'))).length;cur=c0;renderLib();return {has,others,found:!!el};});
-    check('khoá học đang phát hiện 🔊 ở tiêu đề',r.skip||(r.found&&r.has&&r.others===0),JSON.stringify(r));}
+    check('khoá học đang phát: tô nổi bật, không có 🔊 (loa chỉ ở thư mục chứa + bài)',r.skip||(r.found&&r.has&&r.others===0),JSON.stringify(r));}
   // Hẹn giờ: 2 mục (Hẹn giờ tắt / Lên lịch học); lịch học riêng cho từng mục Pháp thoại / Khoá học / Podcast
   {const r=await p.evaluate(async()=>{delete S.studyPlan;delete S.studyPlans;S.studyRows60=[];$('#cMode').click();await new Promise(z=>setTimeout(z,200));
       const tabs=[...document.querySelectorAll('#slpTabs button')].map(b=>b.textContent);const sleepVis=!$('#slpSec').hidden&&$('#studyPanel60').hidden;
