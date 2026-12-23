@@ -64,8 +64,8 @@ public class StudySchedulePlugin extends Plugin {
         }catch(Exception e){call.reject(e instanceof IllegalStateException?e.getMessage():"Dữ liệu âm thanh lịch học không hợp lệ.");}
     }
     private void validateContext(JSONObject ctx)throws Exception{
-        for(String key:new String[]{"main","learn","review"}){
-            JSONArray q=ctx.getJSONArray(key);if(q.length()>100)throw new IllegalArgumentException();
+        for(String key:new String[]{"main","learn","review","q_dh","q_les","q_pod"}){
+            JSONArray q=ctx.optJSONArray(key);if(q==null){if(key.startsWith("q_"))continue;throw new IllegalArgumentException();}if(q.length()>100)throw new IllegalArgumentException();
             for(int i=0;i<q.length();i++){JSONObject t=q.getJSONObject(i);if(t.getString("id").length()>200||!StudyPolicy.id(t.getString("file"))||!StudyAlarms.file(getContext(),t.getString("file")).isFile())throw new IllegalArgumentException();}
         }
     }
@@ -92,7 +92,7 @@ public class StudySchedulePlugin extends Plugin {
     }
     private void cleanup(JSONObject context)throws Exception{
         if(StudyPlaybackService.instance!=null)return;
-        Set<String> keep=new HashSet<>();for(String key:new String[]{"main","learn","review"}){JSONArray q=context.getJSONArray(key);for(int i=0;i<q.length();i++)keep.add(q.getJSONObject(i).getString("file")+".audio");}
+        Set<String> keep=new HashSet<>();for(String key:new String[]{"main","learn","review","q_dh","q_les","q_pod"}){JSONArray q=context.optJSONArray(key);if(q==null)continue;for(int i=0;i<q.length();i++)keep.add(q.getJSONObject(i).getString("file")+".audio");}
         File dir=new File(getContext().getFilesDir(),"study60");File[] files=dir.listFiles();if(files!=null)for(File f:files)if(!keep.contains(f.getName()))f.delete();
     }
     @PluginMethod public void stop(PluginCall call){

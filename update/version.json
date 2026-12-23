@@ -1,16 +1,23 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.57",
+  "ver": "1.0.5-beta.58",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
   "apk": {
-    "versionCode": 42,
-    "versionName": "1.0.2-beta.74",
+    "versionCode": 43,
+    "versionName": "1.0.2-beta.75",
     "required": false,
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.58",
+      "d": "23/12/2026",
+      "items": [
+        "Lên lịch học tách 3 tab riêng: Pháp thoại / Khoá học / Podcast — mỗi mục có công tắc bật, thư mục / bài tự phát, ngày học và các lần học (giờ bắt đầu → kết thúc) riêng; báo nếu giờ học các mục trùng nhau"
+      ]
+    },
     {
       "v": "1.0.5-beta.57",
       "d": "23/12/2026",

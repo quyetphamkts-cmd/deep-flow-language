@@ -84,7 +84,7 @@ public class StudyPlaybackService extends MediaSessionService {
             JSONObject data=StudyAlarms.data(this),row=data.getJSONArray("rows").getJSONObject(index),context=data.getJSONObject("context");
             boolean review="review".equals(row.optString("kind"));
             String mode=row.optString("mode","one");
-            JSONArray queue=context.getJSONArray(review?"review":mode.endsWith("learn")?"learn":"main");
+            String qk=row.optString("q","");JSONArray queue=!review&&qk.startsWith("q_")&&context.optJSONArray(qk)!=null&&context.optJSONArray(qk).length()>0?context.getJSONArray(qk):context.getJSONArray(review?"review":mode.endsWith("learn")?"learn":"main");
             String reviewKey="";
             if(review){
                 long first=Long.MAX_VALUE;JSONObject selected=null;

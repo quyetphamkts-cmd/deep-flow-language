@@ -166,21 +166,25 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       renderLib();await new Promise(z=>setTimeout(z,100));const el=document.querySelector('.sect[data-sec="'+sid+'"]');const has=!!(el&&el.querySelector('.nowp'))&&el.classList.contains('curs');
       const others=[...document.querySelectorAll('.sect[data-sec]')].filter(x=>x.dataset.sec!==sid&&(x.querySelector('.nowp')||x.classList.contains('curs'))).length;cur=c0;renderLib();return {has,others,found:!!el};});
     check('khoá học đang phát hiện 🔊 ở tiêu đề',r.skip||(r.found&&r.has&&r.others===0),JSON.stringify(r));}
-  // Hẹn giờ: 2 mục riêng (Hẹn giờ tắt / Lên lịch học); lịch học chọn ngày trong tuần + số lần/ngày, mỗi lần 1 giờ + cách phát + thời lượng/số lượt
-  {const r=await p.evaluate(async()=>{delete S.studyPlan;S.studyRows60=[];$('#cMode').click();await new Promise(z=>setTimeout(z,200));
+  // Hẹn giờ: 2 mục (Hẹn giờ tắt / Lên lịch học); lịch học riêng cho từng mục Pháp thoại / Khoá học / Podcast
+  {const r=await p.evaluate(async()=>{delete S.studyPlan;delete S.studyPlans;S.studyRows60=[];$('#cMode').click();await new Promise(z=>setTimeout(z,200));
       const tabs=[...document.querySelectorAll('#slpTabs button')].map(b=>b.textContent);const sleepVis=!$('#slpSec').hidden&&$('#studyPanel60').hidden;
       document.querySelector('#slpTabs [data-st="study"]').click();const studyVis=$('#slpSec').hidden&&!$('#studyPanel60').hidden;
-      const n=$('#stN');n.value='3';n.dispatchEvent(new Event('change',{bubbles:true}));const slots=document.querySelectorAll('#stSlots .stSlot').length;
-      const times=[...document.querySelectorAll('#stSlots input[data-k="time"]')].map(x=>x.value);
-      document.querySelector('#stDays [data-wd="1"]').click();// bỏ Chủ nhật
-      const en=document.querySelector('#stSlots .stSlot[data-i="1"] input[data-k="end"]');en.value=(document.querySelector('#stSlots .stSlot[data-i="1"] input[data-k="time"]').value.slice(0,2))+':45';en.dispatchEvent(new Event('change',{bubbles:true}));
-      const noMode=!document.querySelector('#stSlots select');const hasOn=!!$('#stOnRow')&&!!$('#stTrack');
-      const tq={id:'stq1',name:'Bai lich',album:'STQ / Tap 1',size:1,loc:true,subs:{},added:Date.now(),lg:effLg()};tracks.push(tq);
-      const sec=$('#stSec');sec.value=stSec60(tq);sec.dispatchEvent(new Event('change',{bubbles:true}));const al=$('#stAlb');al.value='STQ / Tap 1';al.dispatchEvent(new Event('change',{bubbles:true}));
-      const secOpts=[...sec.options].map(o=>o.value);const trOpts=$('#stTrack').options.length;
-      $('#studySave60').click();await new Promise(z=>setTimeout(z,300));const R=S.studyRows60;const mainQ=studyTracks60().main.map(t=>t.id);closeModals();
-      return {tabs,sleepVis,studyVis,slots,times,noMode,hasOn,rows:R.length,days:R[0]&&R[0].days,m0:R[0]&&R[0].minutes,m1:R[1]&&R[1].minutes,lim:R[1]&&R[1].limit,on:R.every(x=>x.enabled),mode:R[0]&&R[0].mode,secOpts,trOpts,mainQ};});
-    check('Hẹn giờ tắt / Lên lịch học: ngày trong tuần, số lần/ngày',r.tabs.length===2&&r.sleepVis&&r.studyVis&&r.slots===3&&new Set(r.times).size===3&&r.rows===3&&JSON.stringify(r.days)==='[2,3,4,5,6,7]'&&r.noMode&&r.hasOn&&r.m0===30&&r.m1===45&&r.lim==='time'&&r.on&&r.mode==='ralb'&&JSON.stringify(r.secOpts)==='["dh","les","pod"]'&&r.trOpts===2&&JSON.stringify(r.mainQ)==='["stq1"]',JSON.stringify(r));}
+      const secTabs=[...document.querySelectorAll('#stSecTabs button')].map(b=>b.dataset.sec);
+      const tq={id:'stq1',name:'Bai lich',album:'STQ / Tap 1',size:1,loc:true,subs:{},added:Date.now(),lg:effLg()};tracks.push(tq);const k=stSec60(tq);
+      document.querySelector('#stSecTabs [data-sec="'+k+'"]').click();
+      const al=$('#stAlb');al.value='STQ / Tap 1';al.dispatchEvent(new Event('change',{bubbles:true}));const trOpts=$('#stTrack').options.length,onAfterPick=stPlans60()[k].on;
+      const n=$('#stN');n.value='2';n.dispatchEvent(new Event('change',{bubbles:true}));const slots=document.querySelectorAll('#stSlots .stSlot').length;
+      document.querySelector('#stDays [data-wd="1"]').click();
+      const en=document.querySelector('#stSlots .stSlot[data-i="1"] input[data-k="end"]');en.value=document.querySelector('#stSlots .stSlot[data-i="1"] input[data-k="time"]').value.slice(0,2)+':45';en.dispatchEvent(new Event('change',{bubbles:true}));
+      const noMode=!document.querySelector('#stSlots select');
+      // mục khác: bật nhưng trùng giờ → báo trùng, không lưu
+      const other=['dh','les','pod'].find(x=>x!==k);const O=stPlans60()[other];O.on=true;O.album='STQ / Tap 1';
+      let msgs=[];const t0=toast;toast=m=>msgs.push(String(m));O.slots=[{time:stPlans60()[k].slots[0].time,end:stPlans60()[k].slots[0].end}];$('#studySave60').click();await new Promise(z=>setTimeout(z,200));const clash=msgs.some(m=>/trùng/.test(m));
+      O.on=false;msgs=[];$('#studySave60').click();await new Promise(z=>setTimeout(z,300));toast=t0;
+      const R=S.studyRows60;const ctx=studyTracks60();closeModals();
+      return {tabs,sleepVis,studyVis,secTabs,trOpts,onAfterPick,slots,noMode,clash,rows:R.length,days:R[0]&&R[0].days,m:R.map(x=>x.minutes),mode:R[0]&&R[0].mode,q:R[0]&&R[0].q,sec:R.every(x=>x.sec===k),qn:(ctx.secQ&&ctx.secQ['q_'+k]||[]).map(t=>t.id)};});
+    check('Lịch học riêng từng mục (Pháp thoại / Khoá học / Podcast)',r.tabs.length===2&&r.sleepVis&&r.studyVis&&JSON.stringify(r.secTabs)==='["dh","les","pod"]'&&r.trOpts===2&&r.onAfterPick&&r.slots===2&&r.noMode&&r.clash&&r.rows===2&&JSON.stringify(r.days)==='[2,3,4,5,6,7]'&&JSON.stringify(r.m)==='[30,45]'&&r.mode==='ralb'&&/^q_/.test(r.q)&&r.sec&&JSON.stringify(r.qn)==='["stq1"]',JSON.stringify(r));}
   // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng
   {const r=await p.evaluate(()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
       return {ids:B.map(b=>b.id),rows:new Set(B.map(b=>Math.round(b.getBoundingClientRect().top))).size};});
