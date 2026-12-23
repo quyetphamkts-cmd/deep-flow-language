@@ -178,13 +178,17 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       document.querySelector('#stDays [data-wd="1"]').click();
       const en=document.querySelector('#stSlots .stSlot[data-i="1"] input[data-k="end"]');en.value=document.querySelector('#stSlots .stSlot[data-i="1"] input[data-k="time"]').value.slice(0,2)+':45';en.dispatchEvent(new Event('change',{bubbles:true}));
       const noMode=!document.querySelector('#stSlots select');
+      // đổi giờ bắt đầu → giờ kết thúc tự dời theo (lần 1: 30 phút; lần 2: giữ 45 phút)
+      const st0=document.querySelector('#stSlots .stSlot[data-i="0"] input[data-k="time"]');st0.value='11:00';st0.dispatchEvent(new Event('change',{bubbles:true}));
+      const st1=document.querySelector('#stSlots .stSlot[data-i="1"] input[data-k="time"]');st1.value='13:10';st1.dispatchEvent(new Event('change',{bubbles:true}));
+      const ends=[0,1].map(i=>document.querySelector('#stSlots .stSlot[data-i="'+i+'"] input[data-k="end"]').value);
       // mục khác: bật nhưng trùng giờ → báo trùng, không lưu
       const other=['dh','les','pod'].find(x=>x!==k);const O=stPlans60()[other];O.on=true;O.album='STQ / Tap 1';
       let msgs=[];const t0=toast;toast=m=>msgs.push(String(m));O.slots=[{time:stPlans60()[k].slots[0].time,end:stPlans60()[k].slots[0].end}];$('#studySave60').click();await new Promise(z=>setTimeout(z,200));const clash=msgs.some(m=>/trùng/.test(m));
       O.on=false;msgs=[];$('#studySave60').click();await new Promise(z=>setTimeout(z,300));toast=t0;
       const R=S.studyRows60;const ctx=studyTracks60();closeModals();
-      return {tabs,sleepVis,studyVis,secTabs,trOpts,onAfterPick,slots,noMode,clash,rows:R.length,days:R[0]&&R[0].days,m:R.map(x=>x.minutes),mode:R[0]&&R[0].mode,q:R[0]&&R[0].q,sec:R.every(x=>x.sec===k),qn:(ctx.secQ&&ctx.secQ['q_'+k]||[]).map(t=>t.id)};});
-    check('Lịch học riêng từng mục (Pháp thoại / Khoá học / Podcast)',r.tabs.length===2&&r.sleepVis&&r.studyVis&&JSON.stringify(r.secTabs)==='["dh","les","pod"]'&&r.trOpts===2&&r.onAfterPick&&r.slots===2&&r.noMode&&r.clash&&r.rows===2&&JSON.stringify(r.days)==='[2,3,4,5,6,7]'&&JSON.stringify(r.m)==='[30,45]'&&r.mode==='ralb'&&/^q_/.test(r.q)&&r.sec&&JSON.stringify(r.qn)==='["stq1"]',JSON.stringify(r));}
+      return {ends,tabs,sleepVis,studyVis,secTabs,trOpts,onAfterPick,slots,noMode,clash,rows:R.length,days:R[0]&&R[0].days,m:R.map(x=>x.minutes),mode:R[0]&&R[0].mode,q:R[0]&&R[0].q,sec:R.every(x=>x.sec===k),qn:(ctx.secQ&&ctx.secQ['q_'+k]||[]).map(t=>t.id)};});
+    check('Lịch học riêng từng mục (Pháp thoại / Khoá học / Podcast)',JSON.stringify(r.ends)==='["11:30","13:55"]'&&r.tabs.length===2&&r.sleepVis&&r.studyVis&&JSON.stringify(r.secTabs)==='["dh","les","pod"]'&&r.trOpts===2&&r.onAfterPick&&r.slots===2&&r.noMode&&r.clash&&r.rows===2&&JSON.stringify(r.days)==='[2,3,4,5,6,7]'&&JSON.stringify(r.m)==='[30,45]'&&r.mode==='ralb'&&/^q_/.test(r.q)&&r.sec&&JSON.stringify(r.qn)==='["stq1"]',JSON.stringify(r));}
   // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng
   {const r=await p.evaluate(()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
       return {ids:B.map(b=>b.id),rows:new Set(B.map(b=>Math.round(b.getBoundingClientRect().top))).size};});
