@@ -161,6 +161,11 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       const c0=cur,m0=S.mainLessonId,h0=S.hpAuto,p0=play,l0=loadTrack;let played=0,loaded=null;play=()=>{played++;};loadTrack=async t=>{loaded=t.id;};cur=A;S.mainLessonId='hp2';S.hpAuto=true;audio.pause();
       try{await dfHeadsetResume(true);}finally{play=p0;loadTrack=l0;cur=c0;S.mainLessonId=m0;S.hpAuto=h0;}return {played,loaded};});
     check('tai nghe kết nối: phát tiếp đúng bài đang nghe',r.played===1&&r.loaded===null,JSON.stringify(r));}
+  // khoá học có bài đang phát: tiêu đề khoá hiện 🔊 (kể cả khi thu gọn)
+  {const r=await p.evaluate(async()=>{const c0=cur;const t=tracks.find(x=>!x.textOnly&&listOf(unitKey(x)));if(!t)return {skip:1};cur=t;const sid=listOf(unitKey(t));S.secCol=S.secCol||{};
+      renderLib();await new Promise(z=>setTimeout(z,100));const el=document.querySelector('.sect[data-sec="'+sid+'"]');const has=!!(el&&el.querySelector('.nowp'));
+      const others=[...document.querySelectorAll('.sect[data-sec]')].filter(x=>x.dataset.sec!==sid&&x.querySelector('.nowp')).length;cur=c0;renderLib();return {has,others,found:!!el};});
+    check('khoá học đang phát hiện 🔊 ở tiêu đề',r.skip||(r.found&&r.has&&r.others===0),JSON.stringify(r));}
   // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng
   {const r=await p.evaluate(()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
       return {ids:B.map(b=>b.id),rows:new Set(B.map(b=>Math.round(b.getBoundingClientRect().top))).size};});

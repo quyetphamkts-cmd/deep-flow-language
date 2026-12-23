@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.52",
+  "ver": "1.0.5-beta.53",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.53",
+      "d": "23/12/2026",
+      "items": [
+        "Khoá học (Pháp thoại / Khoá học / Podcast): khoá có bài đang phát hiện biểu tượng 🔊 ngay ở tên khoá, kể cả khi thu gọn — dễ biết đang nghe ở khoá nào"
+      ]
+    },
     {
       "v": "1.0.5-beta.52",
       "d": "23/12/2026",
