@@ -163,7 +163,7 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
     check('tai nghe kết nối: phát tiếp đúng bài đang nghe',r.played===1&&r.loaded===null,JSON.stringify(r));}
   // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng
   {const r=await p.evaluate(()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
-      return {ids:B.map(b=>b.id).filter(x=>x!=='cMic'),rows:new Set(B.map(b=>Math.round(b.getBoundingClientRect().top))).size};});
+      return {ids:B.map(b=>b.id),rows:new Set(B.map(b=>Math.round(b.getBoundingClientRect().top))).size};});
     check('trình phát: 5 nút 1 hàng đúng thứ tự',JSON.stringify(r.ids)==='["cLoop","cRate","cMode","cList","bRep"]'&&r.rows===1,JSON.stringify(r));}
   // ⚙ trên trang Nghe: Phụ đề / Ngôn ngữ; ☰ danh sách bài thư mục + dải ngày nghe trọn; tua 10 giây
   {const r=await p.evaluate(async()=>{document.querySelector('nav button[data-v="vPlay"]').click();await new Promise(z=>setTimeout(z,300));
