@@ -163,8 +163,8 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
     check('tai nghe kết nối: phát tiếp đúng bài đang nghe',r.played===1&&r.loaded===null,JSON.stringify(r));}
   // khoá học có bài đang phát: tiêu đề khoá hiện 🔊 (kể cả khi thu gọn)
   {const r=await p.evaluate(async()=>{const c0=cur;const t=tracks.find(x=>!x.textOnly&&listOf(unitKey(x)));if(!t)return {skip:1};cur=t;const sid=listOf(unitKey(t));S.secCol=S.secCol||{};
-      renderLib();await new Promise(z=>setTimeout(z,100));const el=document.querySelector('.sect[data-sec="'+sid+'"]');const has=!!(el&&el.querySelector('.nowp'));
-      const others=[...document.querySelectorAll('.sect[data-sec]')].filter(x=>x.dataset.sec!==sid&&x.querySelector('.nowp')).length;cur=c0;renderLib();return {has,others,found:!!el};});
+      renderLib();await new Promise(z=>setTimeout(z,100));const el=document.querySelector('.sect[data-sec="'+sid+'"]');const has=!!(el&&el.querySelector('.nowp'))&&el.classList.contains('curs');
+      const others=[...document.querySelectorAll('.sect[data-sec]')].filter(x=>x.dataset.sec!==sid&&(x.querySelector('.nowp')||x.classList.contains('curs'))).length;cur=c0;renderLib();return {has,others,found:!!el};});
     check('khoá học đang phát hiện 🔊 ở tiêu đề',r.skip||(r.found&&r.has&&r.others===0),JSON.stringify(r));}
   // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng
   {const r=await p.evaluate(()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');

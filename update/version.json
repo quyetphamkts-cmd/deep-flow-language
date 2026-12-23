@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.53",
+  "ver": "1.0.5-beta.54",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.54",
+      "d": "23/12/2026",
+      "items": [
+        "Khoá học chứa bài đang phát: tô cùng kiểu với thư mục đang phát (chữ cam, nền cam nhạt, vạch cam bên trái) kèm 🔊 — đồng bộ giao diện ở Pháp thoại, Khoá học, Podcast"
+      ]
+    },
     {
       "v": "1.0.5-beta.53",
       "d": "23/12/2026",
