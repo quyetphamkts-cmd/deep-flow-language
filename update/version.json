@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.56",
+  "ver": "1.0.5-beta.57",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.57",
+      "d": "23/12/2026",
+      "items": [
+        "Lên lịch học: chọn bài học tự phát theo 3 bước — mục (Pháp thoại / Khoá học / Podcast) → thư mục → cả thư mục hoặc 1 bài; không phụ thuộc bài đang nghe. Bài chưa có trên máy được tự tải về khi Lưu lịch"
+      ]
+    },
     {
       "v": "1.0.5-beta.56",
       "d": "23/12/2026",

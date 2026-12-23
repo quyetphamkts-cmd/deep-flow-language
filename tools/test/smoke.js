@@ -175,9 +175,12 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       document.querySelector('#stDays [data-wd="1"]').click();// bỏ Chủ nhật
       const en=document.querySelector('#stSlots .stSlot[data-i="1"] input[data-k="end"]');en.value=(document.querySelector('#stSlots .stSlot[data-i="1"] input[data-k="time"]').value.slice(0,2))+':45';en.dispatchEvent(new Event('change',{bubbles:true}));
       const noMode=!document.querySelector('#stSlots select');const hasOn=!!$('#stOnRow')&&!!$('#stTrack');
-      $('#studySave60').click();await new Promise(z=>setTimeout(z,300));const R=S.studyRows60;closeModals();
-      return {tabs,sleepVis,studyVis,slots,times,noMode,hasOn,rows:R.length,days:R[0]&&R[0].days,m0:R[0]&&R[0].minutes,m1:R[1]&&R[1].minutes,lim:R[1]&&R[1].limit,on:R.every(x=>x.enabled)};});
-    check('Hẹn giờ tắt / Lên lịch học: ngày trong tuần, số lần/ngày',r.tabs.length===2&&r.sleepVis&&r.studyVis&&r.slots===3&&new Set(r.times).size===3&&r.rows===3&&JSON.stringify(r.days)==='[2,3,4,5,6,7]'&&r.noMode&&r.hasOn&&r.m0===30&&r.m1===45&&r.lim==='time'&&r.on,JSON.stringify(r));}
+      const tq={id:'stq1',name:'Bai lich',album:'STQ / Tap 1',size:1,loc:true,subs:{},added:Date.now(),lg:effLg()};tracks.push(tq);
+      const sec=$('#stSec');sec.value=stSec60(tq);sec.dispatchEvent(new Event('change',{bubbles:true}));const al=$('#stAlb');al.value='STQ / Tap 1';al.dispatchEvent(new Event('change',{bubbles:true}));
+      const secOpts=[...sec.options].map(o=>o.value);const trOpts=$('#stTrack').options.length;
+      $('#studySave60').click();await new Promise(z=>setTimeout(z,300));const R=S.studyRows60;const mainQ=studyTracks60().main.map(t=>t.id);closeModals();
+      return {tabs,sleepVis,studyVis,slots,times,noMode,hasOn,rows:R.length,days:R[0]&&R[0].days,m0:R[0]&&R[0].minutes,m1:R[1]&&R[1].minutes,lim:R[1]&&R[1].limit,on:R.every(x=>x.enabled),mode:R[0]&&R[0].mode,secOpts,trOpts,mainQ};});
+    check('Hẹn giờ tắt / Lên lịch học: ngày trong tuần, số lần/ngày',r.tabs.length===2&&r.sleepVis&&r.studyVis&&r.slots===3&&new Set(r.times).size===3&&r.rows===3&&JSON.stringify(r.days)==='[2,3,4,5,6,7]'&&r.noMode&&r.hasOn&&r.m0===30&&r.m1===45&&r.lim==='time'&&r.on&&r.mode==='ralb'&&JSON.stringify(r.secOpts)==='["dh","les","pod"]'&&r.trOpts===2&&JSON.stringify(r.mainQ)==='["stq1"]',JSON.stringify(r));}
   // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng
   {const r=await p.evaluate(()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
       return {ids:B.map(b=>b.id),rows:new Set(B.map(b=>Math.round(b.getBoundingClientRect().top))).size};});
