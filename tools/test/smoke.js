@@ -209,6 +209,17 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       $('#studySave60').click();await new Promise(z=>setTimeout(z,300));const closed=!open();
       toast=t0;if(n0)window.dfStudy60=n0;else delete window.dfStudy60;S.studyPlans=JSON.parse(keep);closeModals();const noBtns=$('#studyStop60').hidden&&$('#studyPermission60').hidden&&!$('#studyStop60').getClientRects().length;return {stayOnErr,closed,noBtns,msgs};});
     check('💾 Lưu lịch xong tự đóng hộp thoại (lỗi thì giữ lại), không còn nút Dừng phiên / Cấp quyền',r.noBtns&&r.stayOnErr&&r.closed&&r.msgs.some(m=>/tắt lịch|Đã lưu/.test(m)),JSON.stringify(r));}
+  // trang Khoá học / Podcast: trên cùng chỉ còn nút Tìm + Lọc (không còn nút tròn vàng)
+  {const r=await p.evaluate(async()=>{closeModals();const out={};
+      for(const [k,pod] of [['les',false],['pod',true]]){const nb=document.querySelector('nav button[data-v="vLib"][data-pod="'+(pod?1:0)+'"]');
+        ;
+        nb.click();await new Promise(z=>setTimeout(z,300));
+        ['hStreak','hNews','hTest','hRead','habitInfo53'].forEach(id=>{const e=document.getElementById(id);if(e){e.hidden=false;}});
+        out[k]=[...document.querySelectorAll('header button')].filter(e=>e.getClientRects().length).map(e=>e.id);}
+      document.querySelector('nav button[data-v="vLib"][data-pod="0"]').click();await new Promise(z=>setTimeout(z,300));
+      document.querySelector('nav button[data-v="vPlay"]').click();await new Promise(z=>setTimeout(z,300));out.play=!!$('#hPSet').getClientRects().length;return out;});
+    const ok=a=>a.length===2&&a.includes('libSBtn')&&a.includes('libFBtn');
+    check('Khoá học/Podcast: trên cùng chỉ còn Tìm + Lọc',ok(r.les)&&ok(r.pod)&&r.play,JSON.stringify(r));}
   // ô số lần học: − [số] + tròn, nhập số được, nháy sáng khi bấm; ✕ nhỏ nằm gọn góc ô
   {const r=await p.evaluate(async()=>{$('#cMode').click();await new Promise(z=>setTimeout(z,150));document.querySelector('#slpTabs [data-st="study"]').click();
       const P=stPlans60()[S.stSec||'les'];P.slots=[{time:'11:00',end:'11:30'},{time:'07:00',end:'07:30'},{time:'20:30',end:'21:00'}];stRender60();
