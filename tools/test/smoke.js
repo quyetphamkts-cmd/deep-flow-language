@@ -129,6 +129,17 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       $('#lessonSpell92').click();for(let i=0;i<40&&(spellBusy92||!called);i++)await new Promise(z=>setTimeout(z,200));trRedo=tr0;natSeg=ns0;DHM=dh0;closeModals();setSub('bi');
       return {noEdit:!$('#lessonEdit').getClientRects().length,noClose:!$('#mPaste .pstFoot [data-close]').getClientRects().length,gearBtns,biV,taHid,sz:[parseFloat(cL.fontSize),parseFloat(cV.fontSize)],col:cV.color!==cL.color,enV,enL,edit,called,lab:$('#lessonSpell92').textContent};});
     check('Văn bản theo cài đặt phụ đề + ✨ Chính tả · Dịch lại',!r.gearBtns.some(x=>/Đóng|Dịch lại/.test(x))&&r.biV===2&&r.taHid&&r.sz[1]<r.sz[0]&&r.col&&r.enV===0&&r.enL===2&&r.edit&&r.called===1&&/Sửa lỗi/.test(r.lab)&&r.noEdit&&r.noClose,JSON.stringify(r));}
+  // Văn bản: thanh dưới ⚙ · A− · A+ · 🌐 · ⧉ · ✨ Sửa lỗi (bỏ Sao chép cũ), 📊 Từ vựng lên đầu cạnh nút i
+  {const r=await p.evaluate(async()=>{const t=tracks.find(x=>x.id==='pv1');setSub('en');openLessonText(t);await new Promise(z=>setTimeout(z,100));
+      const vis=e=>e&&e.getClientRects().length>0,foot=[...document.querySelectorAll('#mPaste .pstFoot>button')].filter(vis).map(b=>b.textContent.trim());
+      const H=[...document.querySelector('#mPaste .pstH').children].filter(vis).map(e=>e.id||e.tagName);
+      const fs0=parseFloat(getComputedStyle(document.querySelector('#pasteView .pvL')).fontSize);$('#pvFp95').click();$('#pvFp95').click();const fs1=parseFloat(getComputedStyle(document.querySelector('#pasteView .pvL')).fontSize);$('#pvFm95').click();$('#pvFm95').click();
+      $('#pvBi95').click();const biOn=subState()==='bi'&&$('#pvBi95').classList.contains('on')&&document.querySelectorAll('#pasteView .pvV').length===2;$('#pvBi95').click();const biOff=subState()==='en'&&!document.querySelectorAll('#pasteView .pvV').length;
+      let copied=0;const c0=$('#lessonCopy').onclick;$('#lessonCopy').onclick=()=>copied++;$('#pvCp95').click();$('#lessonCopy').onclick=c0;
+      $('#pvSet95').click();await new Promise(z=>setTimeout(z,150));const sheet=/Phụ đề/.test($('#sheetBox').textContent)&&$('#mSheet').classList.contains('on');
+      closeModals();setSub('bi');return {foot,H,fs:[fs0,fs1],biOn,biOff,copied,sheet};});
+    const want=JSON.stringify(['⚙','A−','A+','🌐','⧉','✨ Sửa lỗi']);
+    check('Văn bản: thanh ⚙ A− A+ 🌐 ⧉ ✨ Sửa lỗi, 📊 Từ vựng cạnh nút i',JSON.stringify(r.foot)===want&&r.H.join()==='lessonTextTitle,lessonStats51,pasteInfo'&&r.fs[1]>r.fs[0]&&r.biOn&&r.biOff&&r.copied===1&&r.sheet,JSON.stringify(r));}
   // tự sửa phụ đề trước khi dịch: bỏ tiếng đệm “uh”, không đụng mốc thời gian
   {const r=await p.evaluate(async()=>{const srt='1\n00:00:00,000 --> 00:00:02,000\nOkay, and then uh we see the word approximately.\n\n2\n00:00:02,000 --> 00:00:04,000\nApproximately means uh about.\n';
       const t={id:'sf1',name:'SF test',album:'SF',size:0,loc:true,subs:{main:srt},added:Date.now(),lg:'en',natSeg:1};tracks.push(t);await putMeta0(t);
