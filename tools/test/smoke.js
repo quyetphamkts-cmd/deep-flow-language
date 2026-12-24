@@ -192,13 +192,17 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
   // lần học: tự xếp theo giờ, nút ＋ thêm lần, nút ✕ xoá lần (có xác nhận)
   {const r=await p.evaluate(async()=>{$('#cMode').click();await new Promise(z=>setTimeout(z,150));document.querySelector('#slpTabs [data-st="study"]').click();
       const P=stPlans60()[S.stSec||'les'];P.slots=[{time:'06:00',end:'06:30'},{time:'07:00',end:'07:30'}];stRender60();
-      $('#stAdd').click();const n3=document.querySelectorAll('#stSlots .stSlot').length;
+      $('#stAdd').click();await new Promise(z=>setTimeout(z,50));const dlg=$('#mStAdd').classList.contains('on'),n2=document.querySelectorAll('#stSlots .stSlot').length;
+      $('#stAddNo').click();const noAdd=document.querySelectorAll('#stSlots .stSlot').length===2&&!$('#mStAdd').classList.contains('on');
+      $('#stAdd').click();const T=$('#stAddT'),E=$('#stAddE');T.value='06:15';T.dispatchEvent(new Event('change'));const clash=$('#stAddOk').disabled&&/Trùng/.test($('#stAddMsg').textContent);
+      T.value='09:00';T.dispatchEvent(new Event('change'));E.value='09:45';E.dispatchEvent(new Event('change'));T.value='10:00';T.dispatchEvent(new Event('change'));const keepDur=E.value==='10:45';
+      T.value='08:00';T.dispatchEvent(new Event('change'));$('#stAddOk').click();const n3=document.querySelectorAll('#stSlots .stSlot').length,dlgShut=!$('#mStAdd').classList.contains('on');
       const last=document.querySelector('#stSlots .stSlot[data-i="2"] input[data-k="time"]');last.value='05:00';last.dispatchEvent(new Event('change',{bubbles:true}));
       const order=[...document.querySelectorAll('#stSlots input[data-k="time"]')].map(x=>x.value);
       const a0=askConfirm;let asked=0;askConfirm=async()=>{asked++;return false;};document.querySelector('#stSlots [data-del="1"]').click();await new Promise(z=>setTimeout(z,100));const keptOnNo=document.querySelectorAll('#stSlots .stSlot').length;
       askConfirm=async()=>{asked++;return true;};document.querySelector('#stSlots [data-del="1"]').click();await new Promise(z=>setTimeout(z,100));askConfirm=a0;
-      const after=[...document.querySelectorAll('#stSlots input[data-k="time"]')].map(x=>x.value);closeModals();return {n3,order,asked,keptOnNo,after};});
-    check('lần học: tự xếp theo giờ, ＋ thêm, ✕ xoá có xác nhận',r.n3===3&&JSON.stringify(r.order)==='["05:00","06:00","07:00"]'&&r.asked===2&&r.keptOnNo===3&&JSON.stringify(r.after)==='["05:00","07:00"]',JSON.stringify(r));}
+      const after=[...document.querySelectorAll('#stSlots input[data-k="time"]')].map(x=>x.value);closeModals();return {dlg,n2,noAdd,clash,keepDur,dlgShut,n3,order,asked,keptOnNo,after};});
+    check('lần học: tự xếp theo giờ, ＋ mở bảng chọn giờ + xác nhận, ✕ xoá có xác nhận',r.dlg&&r.n2===2&&r.noAdd&&r.clash&&r.keepDur&&r.dlgShut&&r.n3===3&&JSON.stringify(r.order)==='["05:00","06:00","07:00"]'&&r.asked===2&&r.keptOnNo===3&&JSON.stringify(r.after)==='["05:00","07:00"]',JSON.stringify(r));}
   // 💾 Lưu lịch: thành công → tự đóng hộp thoại + báo; lỗi → giữ hộp thoại
   {const r=await p.evaluate(async()=>{const open=()=>getComputedStyle($('#mSleep')).display!=='none'&&$('#mSleep').getClientRects().length>0;
       $('#cMode').click();await new Promise(z=>setTimeout(z,150));document.querySelector('#slpTabs [data-st="study"]').click();
@@ -220,6 +224,14 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       document.querySelector('nav button[data-v="vPlay"]').click();await new Promise(z=>setTimeout(z,300));out.play=!!$('#hPSet').getClientRects().length;return out;});
     const ok=a=>a.length===2&&a.includes('libSBtn')&&a.includes('libFBtn');
     check('Khoá học/Podcast: trên cùng chỉ còn Tìm + Lọc',ok(r.les)&&ok(r.pod)&&r.play,JSON.stringify(r));}
+  // mở lịch học khi đang nghe bài Podcast → tab Podcast tự được chọn
+  {const r=await p.evaluate(async()=>{closeModals();const c0=cur;S.stSec='les';S.slpTab='study';
+      cur={id:'podcur',name:'P',album:'Pod / X',pod:true};$('#cMode').click();await new Promise(z=>setTimeout(z,200));
+      if($('#stSecTabs').closest('[hidden]'))document.querySelector('#slpTabs [data-st="study"]').click();await new Promise(z=>setTimeout(z,100));
+      const a=(document.querySelector('#stSecTabs .on')||{}).dataset?.sec;closeModals();
+      cur={id:'dhcur',name:'D',album:'Kinh / A',lg:'dh'};$('#cMode').click();await new Promise(z=>setTimeout(z,200));document.querySelector('#slpTabs [data-st="study"]').click();await new Promise(z=>setTimeout(z,100));
+      const b=(document.querySelector('#stSecTabs .on')||{}).dataset?.sec;closeModals();cur=c0;S.stSec='les';return {a,b};});
+    check('lịch học tự chọn tab của bài đang nghe',r.a==='pod'&&r.b==='dh',JSON.stringify(r));}
   // ô số lần học: − [số] + tròn, nhập số được, nháy sáng khi bấm; ✕ nhỏ nằm gọn góc ô
   {const r=await p.evaluate(async()=>{$('#cMode').click();await new Promise(z=>setTimeout(z,150));document.querySelector('#slpTabs [data-st="study"]').click();
       const P=stPlans60()[S.stSec||'les'];P.slots=[{time:'11:00',end:'11:30'},{time:'07:00',end:'07:30'},{time:'20:30',end:'21:00'}];stRender60();
