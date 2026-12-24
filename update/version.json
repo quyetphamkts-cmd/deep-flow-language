@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.69",
+  "ver": "1.0.5-beta.70",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.70",
+      "d": "24/12/2026",
+      "items": [
+        "Trang Văn bản: bỏ nút ⚙; nút nguồn thêm dấu ＋ (＋ Ảnh, ＋ File, ＋ Cloud); nút biểu tượng phía dưới là ô vuông, Sửa lỗi rộng gấp đôi, khoảng cách đều nhau"
+      ]
+    },
     {
       "v": "1.0.5-beta.69",
       "d": "24/12/2026",
