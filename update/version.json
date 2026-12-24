@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.71",
+  "ver": "1.0.5-beta.72",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.72",
+      "d": "24/12/2026",
+      "items": [
+        "Lên lịch học: công tắc Phát theo lịch chuyển xuống cùng hàng, bên trái nút ✓ Xong"
+      ]
+    },
     {
       "v": "1.0.5-beta.71",
       "d": "24/12/2026",
