@@ -199,6 +199,30 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       askConfirm=async()=>{asked++;return true;};document.querySelector('#stSlots [data-del="1"]').click();await new Promise(z=>setTimeout(z,100));askConfirm=a0;
       const after=[...document.querySelectorAll('#stSlots input[data-k="time"]')].map(x=>x.value);closeModals();return {n3,order,asked,keptOnNo,after};});
     check('lần học: tự xếp theo giờ, ＋ thêm, ✕ xoá có xác nhận',r.n3===3&&JSON.stringify(r.order)==='["05:00","06:00","07:00"]'&&r.asked===2&&r.keptOnNo===3&&JSON.stringify(r.after)==='["05:00","07:00"]',JSON.stringify(r));}
+  // 💾 Lưu lịch: thành công → tự đóng hộp thoại + báo; lỗi → giữ hộp thoại
+  {const r=await p.evaluate(async()=>{const open=()=>getComputedStyle($('#mSleep')).display!=='none'&&$('#mSleep').getClientRects().length>0;
+      $('#cMode').click();await new Promise(z=>setTimeout(z,150));document.querySelector('#slpTabs [data-st="study"]').click();
+      const keep=JSON.stringify(S.studyPlans);for(const k of ['dh','les','pod'])stPlans60()[k].on=false;
+      const msgs=[],t0=toast;toast=m=>msgs.push(String(m));const n0=window.dfStudy60;
+      delete window.dfStudy60;$('#studySave60').click();await new Promise(z=>setTimeout(z,300));const stayOnErr=open();
+      window.dfStudy60={status:async()=>({memoryVersion:1}),hasFile:async()=>({exists:true}),chunk:async()=>{},save:async()=>{}};
+      $('#studySave60').click();await new Promise(z=>setTimeout(z,300));const closed=!open();
+      toast=t0;if(n0)window.dfStudy60=n0;else delete window.dfStudy60;S.studyPlans=JSON.parse(keep);closeModals();const noBtns=$('#studyStop60').hidden&&$('#studyPermission60').hidden&&!$('#studyStop60').getClientRects().length;return {stayOnErr,closed,noBtns,msgs};});
+    check('💾 Lưu lịch xong tự đóng hộp thoại (lỗi thì giữ lại), không còn nút Dừng phiên / Cấp quyền',r.noBtns&&r.stayOnErr&&r.closed&&r.msgs.some(m=>/tắt lịch|Đã lưu/.test(m)),JSON.stringify(r));}
+  // ô số lần học: − [số] + tròn, nhập số được, nháy sáng khi bấm; ✕ nhỏ nằm gọn góc ô
+  {const r=await p.evaluate(async()=>{$('#cMode').click();await new Promise(z=>setTimeout(z,150));document.querySelector('#slpTabs [data-st="study"]').click();
+      const P=stPlans60()[S.stSec||'les'];P.slots=[{time:'11:00',end:'11:30'},{time:'07:00',end:'07:30'},{time:'20:30',end:'21:00'}];stRender60();
+      const n=$('#stN'),sub=$('#stSub'),add=$('#stAdd'),out={type:n.type,val:n.value,ord:[...document.querySelectorAll('#stSlots input[data-k="time"]')].map(x=>x.value).join()};
+      const rr=e=>e.getBoundingClientRect(),cs=e=>getComputedStyle(e);
+      out.round=[sub,add].every(b=>cs(b).borderRadius==='50%'||parseFloat(cs(b).borderRadius)>=rr(b).width/2-1);
+      out.order=rr(sub).left<rr(n).left&&rr(n).left<rr(add).left;
+      const a0=askConfirm;let asked=0;askConfirm=async()=>{asked++;return false;};sub.click();out.flash=sub.classList.contains('flash');await new Promise(z=>setTimeout(z,80));out.keptNo=P.slots.length;
+      askConfirm=async()=>{asked++;return true;};sub.click();await new Promise(z=>setTimeout(z,80));out.afterSub=P.slots.length;out.asked=asked;askConfirm=a0;
+      n.value='5';n.dispatchEvent(new Event('change'));await new Promise(z=>setTimeout(z,50));out.typed=document.querySelectorAll('#stSlots .stSlot').length;
+      n.value='9';n.dispatchEvent(new Event('change'));await new Promise(z=>setTimeout(z,50));out.cap=$('#stN').value;
+      const c=document.querySelector('#stSlots .stSlot'),d=c.querySelector('.stDel'),R=rr(c),D=rr(d);
+      out.del={w:Math.round(D.width),top:Math.round(D.top-R.top),right:Math.round(R.right-D.right)};closeModals();return out;});
+    check('số lần học: lịch cũ lộn xộn tự xếp, − [ô nhập] + tròn, nháy sáng, ✕ nhỏ gọn góc',r.ord==='07:00,11:00,20:30'&&r.type==='number'&&r.val==='3'&&r.round&&r.order&&r.flash&&r.keptNo===3&&r.afterSub===2&&r.asked===2&&r.typed===5&&r.cap==='6'&&r.del.w<=26&&r.del.top<=8&&r.del.right<=8,JSON.stringify(r));}
   // hàng nút trình phát: Chế độ phát · Tốc độ · Hẹn giờ · Phụ đề · Văn bản, cùng 1 hàng
   {const r=await p.evaluate(()=>{const B=[...document.querySelectorAll('.ctl .tools > button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
       return {ids:B.map(b=>b.id),rows:new Set(B.map(b=>Math.round(b.getBoundingClientRect().top))).size};});

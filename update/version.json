@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.61",
+  "ver": "1.0.5-beta.62",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.62",
+      "d": "24/12/2026",
+      "items": [
+        "Lên lịch học: ô số lần học nhập số với nút −/+ tròn (nháy sáng khi bấm); lịch cũ cũng tự xếp theo giờ; ✕ nhỏ gọn góc ô; Lưu lịch xong tự đóng hộp thoại; bỏ nút Dừng phiên đang phát và Cấp quyền báo thức (tự hỏi quyền khi lưu)"
+      ]
+    },
     {
       "v": "1.0.5-beta.61",
       "d": "24/12/2026",
