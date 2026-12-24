@@ -1,16 +1,23 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.67",
+  "ver": "1.0.5-beta.68",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
   "apk": {
-    "versionCode": 44,
-    "versionName": "1.0.2-beta.76",
+    "versionCode": 45,
+    "versionName": "1.0.2-beta.77",
     "required": false,
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.68",
+      "d": "24/12/2026",
+      "items": [
+        "Phát theo lịch: dùng loại báo thức ưu tiên nhất của Android (không bị tiết kiệm pin dời giờ); mở app là tự đặt lại lịch; bảng lịch học hiện lần phát tới, cảnh báo quyền Báo thức/Pin (bấm để sửa) và nhật ký các lần đến giờ"
+      ]
+    },
     {
       "v": "1.0.5-beta.67",
       "d": "24/12/2026",

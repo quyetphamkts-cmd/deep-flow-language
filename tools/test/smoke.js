@@ -243,6 +243,13 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       S.studyResume60={id:'rs1',at:Date.now()};await studyBack60({why:'time',headset:false});await new Promise(z=>setTimeout(z,200));out.hsNo=audio.paused&&!S.studyResume60;
       audio.pause();return out;});
     check('Phát theo lịch: dừng bài đang nghe, hết giờ phát tiếp; chọn bài khác/rút tai nghe thì không',r.pick&&r.noNote&&r.lbl==='Phát theo lịch'&&r.playing0&&r.paused&&r.saved==='rs1'&&r.keep==='rs1'&&r.back==='rs1'&&r.playing1&&r.cleared&&r.userNo&&r.hsNo,JSON.stringify(r));}
+  // bảng lịch học hiện tình trạng trên máy: lần phát tới, cảnh báo quyền/pin (bấm để sửa), nhật ký
+  {const r=await p.evaluate(async()=>{closeModals();const n0=window.dfStudy60,calls=[];const at=Date.now()+3600e3;
+      window.dfStudy60={status:async()=>({supported:true,memoryVersion:1,exact:false,battery:false,notifications:true,next:[{index:0,time:'20:30',sec:'les',at}],logs:[{at:Date.now()-60e3,text:'Đến giờ 16:30 nhưng chưa kết nối tai nghe nên không phát.'}]}),permission:async()=>calls.push('perm'),battery:async()=>calls.push('bat')};
+      $('#cMode').click();await new Promise(z=>setTimeout(z,150));document.querySelector('#slpTabs [data-st="study"]').click();await new Promise(z=>setTimeout(z,250));
+      const tx=$('#stDiag').textContent;document.querySelector('#stDiag [data-fix="permission"]').click();document.querySelector('#stDiag [data-fix="battery"]').click();await new Promise(z=>setTimeout(z,50));
+      closeModals();if(n0)window.dfStudy60=n0;else delete window.dfStudy60;return {tx,calls};});
+    check('lịch học: hiện lần phát tới, cảnh báo quyền/pin bấm để sửa, nhật ký',/Lần phát tới/.test(r.tx)&&/Báo thức/.test(r.tx)&&/Pin/.test(r.tx)&&/chưa kết nối tai nghe/.test(r.tx)&&r.calls.join()==='perm,bat',JSON.stringify(r));}
   // ô số lần học: − [số] + tròn, nhập số được, nháy sáng khi bấm; ✕ nhỏ nằm gọn góc ô
   {const r=await p.evaluate(async()=>{$('#cMode').click();await new Promise(z=>setTimeout(z,150));document.querySelector('#slpTabs [data-st="study"]').click();
       const P=stPlans60()[S.stSec||'les'];P.slots=[{time:'11:00',end:'11:30'},{time:'07:00',end:'07:30'},{time:'20:30',end:'21:00'}];stRender60();
