@@ -232,6 +232,17 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       cur={id:'dhcur',name:'D',album:'Kinh / A',lg:'dh'};$('#cMode').click();await new Promise(z=>setTimeout(z,200));document.querySelector('#slpTabs [data-st="study"]').click();await new Promise(z=>setTimeout(z,100));
       const b=(document.querySelector('#stSecTabs .on')||{}).dataset?.sec;closeModals();cur=c0;S.stSec='les';return {a,b};});
     check('lịch học tự chọn tab của bài đang nghe',r.a==='pod'&&r.b==='dh',JSON.stringify(r));}
+  // Phát theo lịch: đến giờ tạm dừng bài đang nghe → hết giờ học phát tiếp đúng bài đó; tự chọn bài khác / rút tai nghe thì không phát lại
+  {const r=await p.evaluate(async()=>{closeModals();const out={};
+      $('#cMode').click();await new Promise(z=>setTimeout(z,150));document.querySelector('#slpTabs [data-st="study"]').click();await new Promise(z=>setTimeout(z,100));out.lbl=$('#stOnLbl').textContent;closeModals();
+      const t={id:'rs1',name:'Resume me',album:'RS',size:1,loc:true,subs:{},added:Date.now(),lg:effLg()};tracks.push(t);await putMeta0(t);await putAudio(t.id,await (await fetch('https://media.test/long60.wav')).blob());
+      await loadTrack(t,false);for(let i=0;i<30&&!(audio.duration>0);i++)await new Promise(z=>setTimeout(z,100));audio.muted=true;await audio.play().catch(()=>{});await new Promise(z=>setTimeout(z,300));
+      out.playing0=!audio.paused;dfStudyPreempt60();out.paused=audio.paused;out.saved=(S.studyResume60||{}).id;studyHold60();out.keep=(S.studyResume60||{}).id;
+      const o=cur;cur=null;await studyBack60({why:'time',headset:true});await new Promise(z=>setTimeout(z,600));out.back=cur&&cur.id;out.playing1=!audio.paused;out.cleared=!S.studyResume60;
+      audio.pause();studyHold60();S.studyResume60={id:'rs1',at:Date.now()};await studyBack60({why:'user',headset:true});await new Promise(z=>setTimeout(z,200));out.userNo=audio.paused&&!S.studyResume60;
+      S.studyResume60={id:'rs1',at:Date.now()};await studyBack60({why:'time',headset:false});await new Promise(z=>setTimeout(z,200));out.hsNo=audio.paused&&!S.studyResume60;
+      audio.pause();return out;});
+    check('Phát theo lịch: dừng bài đang nghe, hết giờ phát tiếp; chọn bài khác/rút tai nghe thì không',r.lbl==='Phát theo lịch'&&r.playing0&&r.paused&&r.saved==='rs1'&&r.keep==='rs1'&&r.back==='rs1'&&r.playing1&&r.cleared&&r.userNo&&r.hsNo,JSON.stringify(r));}
   // ô số lần học: − [số] + tròn, nhập số được, nháy sáng khi bấm; ✕ nhỏ nằm gọn góc ô
   {const r=await p.evaluate(async()=>{$('#cMode').click();await new Promise(z=>setTimeout(z,150));document.querySelector('#slpTabs [data-st="study"]').click();
       const P=stPlans60()[S.stSec||'les'];P.slots=[{time:'11:00',end:'11:30'},{time:'07:00',end:'07:30'},{time:'20:30',end:'21:00'}];stRender60();

@@ -26,7 +26,9 @@ public class StudyAlarmReceiver extends BroadcastReceiver {
         StudyAlarms.prefs(c).edit().putLong("fired:"+index,at).apply(); StudyAlarms.schedule(c);
         if(at<=0 || now<at || now-at>10*60*1000){StudyAlarms.log(c,"Bỏ lượt hẹn đến quá muộn; giữ lịch lần sau.");return;}
         if(!headphones(c)){StudyAlarms.log(c,"Bỏ lượt hẹn: chưa kết nối tai nghe.");return;}
-        if(StudyPlaybackService.instance!=null || vn.vietan.deepflow.MainActivity.playing){StudyAlarms.log(c,"Bỏ lượt hẹn: đang có phiên nghe, không phát chồng.");return;}
+        if(StudyPlaybackService.instance!=null){StudyAlarms.log(c,"Bỏ lượt hẹn: đang có phiên lịch học khác.");return;}
+        // Phát theo lịch: đang nghe bài khác trong app thì tạm dừng bài đó (web tự nhớ để phát lại khi hết giờ học)
+        if(vn.vietan.deepflow.MainActivity.playing)vn.vietan.deepflow.MainActivity.pauseWeb();
         try { ContextCompat.startForegroundService(c,new Intent(c,StudyPlaybackService.class).putExtra("index",index)); }
         catch(Exception e){StudyAlarms.log(c,"Android chặn tự phát nền. Mở lại app và kiểm tra quyền báo thức/pin.");}
     }

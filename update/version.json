@@ -1,16 +1,23 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.64",
+  "ver": "1.0.5-beta.65",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
   "apk": {
-    "versionCode": 43,
-    "versionName": "1.0.2-beta.75",
+    "versionCode": 44,
+    "versionName": "1.0.2-beta.76",
     "required": false,
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.65",
+      "d": "24/12/2026",
+      "items": [
+        "Phát theo lịch: đến giờ học tự phát bài đã lên lịch kể cả khi đang nghe bài ở mục khác (tạm dừng bài đó); hết giờ học tự phát tiếp bài đang nghe trước đó; tự chọn bài khác giữa chừng thì lịch dừng, giữ bài bạn chọn"
+      ]
+    },
     {
       "v": "1.0.5-beta.64",
       "d": "24/12/2026",

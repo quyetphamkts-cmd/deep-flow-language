@@ -34,6 +34,9 @@ public class MainActivity extends BridgeActivity {
     /** App còn sống (màn hình app chưa bị huỷ) → tự phát được, không cần thông báo nhắc */
     static boolean alive() { MainActivity a = live; return a != null && !a.bridgeDisposed && !a.rendererGone && a.bridge != null; }
     /** Tai nghe vừa kết nối / bấm nút tai nghe khi app ở nền: đánh thức WebView để app web phát tiếp ngay */
+    // Phát theo lịch: tạm dừng bài web đang phát; web nhận sự kiện "state" của lịch học để nhớ và phát lại sau
+    public static void pauseWeb() { MainActivity a = live; if (a == null || a.bridge == null) return; a.runOnUiThread(() -> {
+        try { a.bridge.getWebView().evaluateJavascript("try{window.dfStudyPreempt60&&dfStudyPreempt60()}catch(e){}", null); } catch (Exception ignored) {} }); }
     static void wakeWeb() { MainActivity a = live; if (a == null) return; a.runOnUiThread(() -> {
         if (a.rendererGone || a.bridgeDisposed || a.bridge == null) return;
         try { a.getBridge().getWebView().onResume(); a.getBridge().getWebView().resumeTimers(); } catch (Exception ignored) {}

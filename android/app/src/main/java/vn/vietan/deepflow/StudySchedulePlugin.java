@@ -24,7 +24,8 @@ public class StudySchedulePlugin extends Plugin {
     private static volatile StudySchedulePlugin instance;
     @Override public void load(){instance=this;}
     @Override protected void handleOnDestroy(){if(instance==this)instance=null;super.handleOnDestroy();}
-    public static void emit(boolean active){StudySchedulePlugin p=instance;if(p!=null)p.getActivity().runOnUiThread(()->{JSObject r=new JSObject();r.put("active",active);p.notifyListeners("state",r);});}
+    public static void emit(boolean active){emit(active,"");}
+    public static void emit(boolean active,String why){StudySchedulePlugin p=instance;if(p!=null)p.getActivity().runOnUiThread(()->{JSObject r=new JSObject();r.put("active",active);r.put("why",why);r.put("headset",StudyAlarmReceiver.headphones(p.getContext()));p.notifyListeners("state",r);});}
     private static final long MAX=250L*1024*1024;
     @PluginMethod public void status(PluginCall call){
         getActivity().runOnUiThread(()->{
@@ -96,7 +97,7 @@ public class StudySchedulePlugin extends Plugin {
         File dir=new File(getContext().getFilesDir(),"study60");File[] files=dir.listFiles();if(files!=null)for(File f:files)if(!keep.contains(f.getName()))f.delete();
     }
     @PluginMethod public void stop(PluginCall call){
-        getActivity().runOnUiThread(()->{StudyPlaybackService s=StudyPlaybackService.instance;if(s!=null)s.stopStudy("Đã dừng lịch học để chuyển thao tác.");call.resolve();});
+        getActivity().runOnUiThread(()->{StudyPlaybackService s=StudyPlaybackService.instance;if(s!=null)s.stopUser("Đã dừng lịch học để chuyển thao tác.");call.resolve();});
     }
     @PluginMethod public void reschedule(PluginCall call){StudyAlarms.schedule(getContext());call.resolve();}
 }

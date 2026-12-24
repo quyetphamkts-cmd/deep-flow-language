@@ -38,12 +38,14 @@ public class StudyPlaybackService extends MediaSessionService {
     private String lastId="";
     private int seconds=0,limitSeconds=0,lastIndex=-1;
     private boolean launched=false;
+    private String why="error";
     private final Runnable tick=new Runnable(){public void run(){
         if(player==null)return;
-        if(!StudyAlarmReceiver.headphones(StudyPlaybackService.this)){stopStudy("Dừng lịch học: tai nghe đã ngắt.");return;}
+        if(!StudyAlarmReceiver.headphones(StudyPlaybackService.this)){why="headset";stopStudy("Dừng lịch học: tai nghe đã ngắt.");return;}
+        vn.vietan.deepflow.MainActivity.lastPlayAt=System.currentTimeMillis();
         if(player.isPlaying()){
             seconds++;try{JSONObject totals=report.getJSONObject("seconds");String day=new java.text.SimpleDateFormat("yyyy-MM-dd",java.util.Locale.ROOT).format(new java.util.Date());String bucket=day+"|"+lastId;totals.put(bucket,totals.optInt(bucket)+1);}catch(Exception ignored){}
-            if(limitSeconds>0&&seconds>=limitSeconds){stopStudy("Đã đủ thời gian hẹn học.");return;}
+            if(limitSeconds>0&&seconds>=limitSeconds){why="time";stopStudy("Đã đủ thời gian hẹn học.");return;}
         }
         if(seconds%5==0)persist();handler.postDelayed(this,1000);
     }};
@@ -67,7 +69,7 @@ public class StudyPlaybackService extends MediaSessionService {
                 if(reason==Player.MEDIA_ITEM_TRANSITION_REASON_AUTO||reason==Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)completeLast();
                 lastId=item==null?"":item.mediaId;lastIndex=player.getCurrentMediaItemIndex();persist();
             }
-            @Override public void onPlaybackStateChanged(int state){if(state==Player.STATE_ENDED){completeLast();stopStudy("Đã phát xong lịch học.");}}
+            @Override public void onPlaybackStateChanged(int state){if(state==Player.STATE_ENDED){completeLast();why="ended";stopStudy("Đã phát xong lịch học.");}}
             @Override public void onPlayerError(PlaybackException e){stopStudy("Không phát được âm thanh đã chuẩn bị; mở Lịch học để lưu lại.");}
             @Override public void onIsPlayingChanged(boolean playing){persist();}
         });
@@ -167,11 +169,12 @@ public class StudyPlaybackService extends MediaSessionService {
             StudyAlarms.prefs(this).edit().putString("reports",out.toString()).apply();
         }catch(Exception ignored){}
     }
+    public void stopUser(String reason){why="user";stopStudy(reason);}
     public void stopStudy(String reason){
         if(player!=null){player.pause();persist();player.stop();player.clearMediaItems();}handler.removeCallbacksAndMessages(null);
         StudyAlarms.log(this,reason);stopForeground(true);stopSelf();
     }
     @Override @Nullable public MediaSession onGetSession(MediaSession.ControllerInfo c){return session;}
     @Override public void onTaskRemoved(Intent root){if(player==null||!player.getPlayWhenReady())stopSelf();}
-    @Override public void onDestroy(){handler.removeCallbacksAndMessages(null);persist();if(instance==this)instance=null;if(session!=null)session.release();if(player!=null)player.release();player=null;vn.vietan.deepflow.StudySchedulePlugin.emit(false);super.onDestroy();}
+    @Override public void onDestroy(){handler.removeCallbacksAndMessages(null);persist();if(instance==this)instance=null;if(session!=null)session.release();if(player!=null)player.release();player=null;vn.vietan.deepflow.StudySchedulePlugin.emit(false,why);super.onDestroy();}
 }
