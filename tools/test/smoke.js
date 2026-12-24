@@ -211,8 +211,8 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       delete window.dfStudy60;$('#studySave60').click();await new Promise(z=>setTimeout(z,300));const stayOnErr=open();
       window.dfStudy60={status:async()=>({memoryVersion:1}),hasFile:async()=>({exists:true}),chunk:async()=>{},save:async()=>{}};
       $('#studySave60').click();await new Promise(z=>setTimeout(z,300));const closed=!open();
-      toast=t0;if(n0)window.dfStudy60=n0;else delete window.dfStudy60;S.studyPlans=JSON.parse(keep);closeModals();const noBtns=$('#studyStop60').hidden&&$('#studyPermission60').hidden&&!$('#studyStop60').getClientRects().length;return {stayOnErr,closed,noBtns,msgs};});
-    check('💾 Lưu lịch xong tự đóng hộp thoại (lỗi thì giữ lại), không còn nút Dừng phiên / Cấp quyền',r.noBtns&&r.stayOnErr&&r.closed&&r.msgs.some(m=>/tắt lịch|Đã lưu/.test(m)),JSON.stringify(r));}
+      toast=t0;if(n0)window.dfStudy60=n0;else delete window.dfStudy60;S.studyPlans=JSON.parse(keep);closeModals();const noBtns=$('#studySave60').textContent.trim()==='✓ Xong'&&$('#studyStop60').hidden&&$('#studyPermission60').hidden&&!$('#studyStop60').getClientRects().length;return {stayOnErr,closed,noBtns,msgs};});
+    check('nút ✓ Xong: lưu lịch rồi tự đóng hộp thoại (lỗi thì giữ lại), không còn nút Dừng phiên / Cấp quyền',r.noBtns&&r.stayOnErr&&r.closed&&r.msgs.some(m=>/tắt lịch|Đã lưu/.test(m)),JSON.stringify(r));}
   // trang Khoá học / Podcast: trên cùng chỉ còn nút Tìm + Lọc (không còn nút tròn vàng)
   {const r=await p.evaluate(async()=>{closeModals();const out={};
       for(const [k,pod] of [['les',false],['pod',true]]){const nb=document.querySelector('nav button[data-v="vLib"][data-pod="'+(pod?1:0)+'"]');
