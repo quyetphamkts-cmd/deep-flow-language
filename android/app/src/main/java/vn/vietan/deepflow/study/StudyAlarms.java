@@ -43,6 +43,25 @@ public final class StudyAlarms {
         try { h=new JSONArray(prefs(c).getString("logs","[]")); } catch (Exception e) { h=new JSONArray(); }
         JSONArray out=new JSONArray(); try { out.put(new JSONObject().put("at",now).put("text",text)); for(int i=0;i<h.length()&&out.length()<12;i++)out.put(h.get(i)); } catch (Exception ignored) {}
         prefs(c).edit().putString("message",text).putLong("messageAt",now).putString("logs",out.toString()).apply(); }
+    /** Đang trong khung giờ học nào (đã bật, đúng thứ trong tuần)? trả về {index, start, remainSec} hoặc null */
+    public static long[] window(Context c,long now) {
+        JSONArray rows=data(c).optJSONArray("rows"); if(rows==null)return null;
+        long[] stops=new long[rows.length()]; for(int i=0;i<stops.length;i++)stops[i]=prefs(c).getLong("userStop:"+i,-1);
+        return StudyPolicy.window(rows,now,TimeZone.getDefault(),stops); }
+    private static long lastHeadsetStart=0;
+    /** Kết nối tai nghe trong giờ học đã lên lịch → phát ngay bài của lịch đó (phần thời gian còn lại). true = đã xử lý */
+    public static synchronized boolean startIfInWindow(Context c) {
+        long now=System.currentTimeMillis();
+        if(StudyPlaybackService.instance!=null)return true;
+        if(now-lastHeadsetStart<15000)return true;
+        long[] w=window(c,now); if(w==null)return false;
+        lastHeadsetStart=now;
+        JSONObject row=data(c).optJSONArray("rows").optJSONObject((int)w[0]);
+        log(c,"Kết nối tai nghe trong giờ học "+row.optString("time")+": phát theo lịch (còn "+Math.max(1,w[2]/60)+" phút).");
+        if(vn.vietan.deepflow.MainActivity.playing)vn.vietan.deepflow.MainActivity.pauseWeb();
+        try{androidx.core.content.ContextCompat.startForegroundService(c,new Intent(c,StudyPlaybackService.class).putExtra("index",(int)w[0]).putExtra("limitSec",(int)w[2]).putExtra("winStart",w[1]).putExtra("fromHeadset",true));}
+        catch(Exception e){log(c,"Android chặn tự phát khi kết nối tai nghe. Kiểm tra Tự khởi động/Pin cho app.");return false;}
+        return true; }
     /** Giờ phát kế tiếp của từng dòng lịch đang bật (để app hiển thị) */
     public static JSONArray upcoming(Context c) {
         JSONArray out=new JSONArray(),rows=data(c).optJSONArray("rows"); if(rows==null)return out;

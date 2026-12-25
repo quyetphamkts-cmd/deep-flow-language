@@ -42,6 +42,7 @@ public class HeadsetPlugin extends Plugin {
                 if (isInitialStickyBroadcast()) return;
                 String type = HeadsetReceiver.connectedType(intent);
                 if (type != null) {
+                    try { if (vn.vietan.deepflow.study.StudyAlarms.startIfInWindow(ctx)) return; } catch (Exception ignored) {}
                     if (!MainActivity.isForeground && ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("autoLaunch", false)) MainActivity.wakeWeb();
                     JSObject d = new JSObject();
                     d.put("type", type);

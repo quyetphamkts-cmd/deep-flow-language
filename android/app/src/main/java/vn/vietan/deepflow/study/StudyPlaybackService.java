@@ -39,8 +39,12 @@ public class StudyPlaybackService extends MediaSessionService {
     private int seconds=0,limitSeconds=0,lastIndex=-1;
     private boolean launched=false;
     private String why="error";
+    private int overrideLimit=0,graceTicks=0,winIndex=-1;
+    private long winStart=0;
     private final Runnable tick=new Runnable(){public void run(){
         if(player==null)return;
+        // vừa kết nối tai nghe: Android cần vài giây để chuyển âm thanh sang tai nghe → chờ tối đa 8 giây
+        if(!StudyAlarmReceiver.headphones(StudyPlaybackService.this)&&graceTicks++<8){handler.postDelayed(this,1000);return;}
         if(!StudyAlarmReceiver.headphones(StudyPlaybackService.this)){why="headset";stopStudy("Dừng lịch học: tai nghe đã ngắt.");return;}
         vn.vietan.deepflow.MainActivity.lastPlayAt=System.currentTimeMillis();
         if(player.isPlaying()){
@@ -76,7 +80,7 @@ public class StudyPlaybackService extends MediaSessionService {
     }
     @Override public int onStartCommand(Intent intent,int flags,int startId){
         super.onStartCommand(intent,flags,startId);
-        if(intent!=null&&intent.hasExtra("index")&&!launched){launched=true;launch(intent.getIntExtra("index",-1));}
+        if(intent!=null&&intent.hasExtra("index")&&!launched){launched=true;overrideLimit=intent.getIntExtra("limitSec",0);winIndex=intent.getIntExtra("index",-1);winStart=intent.getLongExtra("winStart",0);if(intent.getBooleanExtra("fromHeadset",false))graceTicks=0;else graceTicks=8;launch(winIndex);}
         else if(!launched)stopStudy("Chưa có lịch học được chọn.");
         return START_NOT_STICKY;
     }
@@ -102,6 +106,7 @@ public class StudyPlaybackService extends MediaSessionService {
             if(length==0)throw new IllegalArgumentException("Chưa chuẩn bị âm thanh; mở app để cập nhật lịch.");
             boolean repeat=mode.startsWith("r");int rounds=repeat?StudyPolicy.count(row.optInt("count",1)):1;
             limitSeconds="time".equals(row.optString("limit"))?Math.max(60,Math.min(720*60,row.optInt("minutes",30)*60)):0;
+            if(overrideLimit>0&&limitSeconds>0)limitSeconds=Math.max(60,Math.min(limitSeconds,overrideLimit)); // vào giữa giờ học: chỉ phát phần còn lại
             List<MediaItem> items=new ArrayList<>();
             for(int n=0;n<(limitSeconds>0&&repeat?1:rounds);n++)for(int i=0;i<length;i++){
                 JSONObject t=queue.getJSONObject(i);java.io.File file=StudyAlarms.file(this,t.getString("file"));
@@ -169,7 +174,10 @@ public class StudyPlaybackService extends MediaSessionService {
             StudyAlarms.prefs(this).edit().putString("reports",out.toString()).apply();
         }catch(Exception ignored){}
     }
-    public void stopUser(String reason){why="user";stopStudy(reason);}
+    public void stopUser(String reason){why="user";
+        // người dùng tự dừng/chọn bài khác: không tự phát lại lịch này khi cắm lại tai nghe trong cùng giờ học
+        try{if(winIndex>=0)StudyAlarms.prefs(this).edit().putLong("userStop:"+winIndex,winStart>0?winStart:System.currentTimeMillis()).apply();}catch(Exception ignored){}
+        stopStudy(reason);}
     public void stopStudy(String reason){
         if(player!=null){player.pause();persist();player.stop();player.clearMediaItems();}handler.removeCallbacksAndMessages(null);
         StudyAlarms.log(this,reason);stopForeground(true);stopSelf();

@@ -24,13 +24,14 @@ public class StudyAlarmReceiver extends BroadcastReceiver {
         if(row==null||!row.optBoolean("enabled",true))return;
         if(at==StudyAlarms.prefs(c).getLong("fired:"+index,-1))return;
         StudyAlarms.prefs(c).edit().putLong("fired:"+index,at).apply(); StudyAlarms.schedule(c);
+        if(at>0 && now-at>10*60*1000 && headphones(c) && StudyAlarms.startIfInWindow(c))return; // báo thức trễ nhưng vẫn trong giờ học → phát phần còn lại
         if(at<=0 || now<at || now-at>10*60*1000){StudyAlarms.log(c,"Android báo giờ "+row.optString("time")+" trễ quá 10 phút (máy đang tiết kiệm pin?) nên bỏ lượt này.");return;}
-        if(!headphones(c)){StudyAlarms.log(c,"Đến giờ "+row.optString("time")+" nhưng chưa kết nối tai nghe nên không phát.");return;}
+        if(!headphones(c)){StudyAlarms.log(c,"Đến giờ "+row.optString("time")+" nhưng chưa kết nối tai nghe — kết nối trong giờ học là app tự phát.");return;}
         StudyAlarms.log(c,"Đến giờ "+row.optString("time")+": bắt đầu phát theo lịch.");
         if(StudyPlaybackService.instance!=null){StudyAlarms.log(c,"Bỏ lượt hẹn: đang có phiên lịch học khác.");return;}
         // Phát theo lịch: đang nghe bài khác trong app thì tạm dừng bài đó (web tự nhớ để phát lại khi hết giờ học)
         if(vn.vietan.deepflow.MainActivity.playing)vn.vietan.deepflow.MainActivity.pauseWeb();
-        try { ContextCompat.startForegroundService(c,new Intent(c,StudyPlaybackService.class).putExtra("index",index)); }
+        try { ContextCompat.startForegroundService(c,new Intent(c,StudyPlaybackService.class).putExtra("index",index).putExtra("winStart",at)); }
         catch(Exception e){StudyAlarms.log(c,"Android chặn tự phát nền. Mở lại app và kiểm tra quyền báo thức/pin.");}
     }
 }

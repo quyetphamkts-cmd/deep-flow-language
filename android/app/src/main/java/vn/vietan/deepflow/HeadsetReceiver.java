@@ -37,6 +37,8 @@ public class HeadsetReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context ctx, Intent intent) {
         if (connectedType(intent) == null) return;
+        // đang trong giờ học đã lên lịch → phát bài của lịch đó (thay vì phát tiếp bài cũ)
+        try { if (vn.vietan.deepflow.study.StudyAlarms.startIfInWindow(ctx)) return; } catch (Exception ignored) {}
         if (MainActivity.isForeground || MainActivity.alive()) return; // app đang mở hoặc còn chạy nền: plugin Headset tự phát tiếp
         if (!ctx.getSharedPreferences(HeadsetPlugin.PREFS, Context.MODE_PRIVATE).getBoolean("autoLaunch", false)) return;
 
