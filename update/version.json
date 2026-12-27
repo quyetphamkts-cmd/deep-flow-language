@@ -1,6 +1,6 @@
 {
   "web": "1.0.5",
-  "ver": "1.0.5-beta.73",
+  "ver": "1.0.5-beta.74",
   "notes": "Lịch ôn hiển thị đầy đủ đường dẫn khóa học và thư mục bài học",
   "minNative": 1,
   "url": "https://raw.githubusercontent.com/quyetphamkts-cmd/deep-flow-language/main/www/index.html",
@@ -11,6 +11,13 @@
     "url": "https://github.com/quyetphamkts-cmd/deep-flow-language/releases/latest/download/DeepFlowLanguage.apk"
   },
   "changelog": [
+    {
+      "v": "1.0.5-beta.74",
+      "d": "27/12/2026",
+      "items": [
+        "Lên lịch học: sửa lỗi 'Chưa lưu được lịch' khi bài đang nghe tự chuyển bài trong lúc lưu; thông báo lỗi hiện đúng lý do (trước đây hiện nhầm 'Đang áp dụng…'); bảng lịch hiện lỗi lưu gần nhất"
+      ]
+    },
     {
       "v": "1.0.5-beta.73",
       "d": "25/12/2026",

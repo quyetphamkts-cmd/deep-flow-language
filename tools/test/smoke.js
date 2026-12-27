@@ -219,7 +219,7 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       $('#cMode').click();await new Promise(z=>setTimeout(z,150));document.querySelector('#slpTabs [data-st="study"]').click();
       const keep=JSON.stringify(S.studyPlans);for(const k of ['dh','les','pod'])stPlans60()[k].on=false;
       const msgs=[],t0=toast;toast=m=>msgs.push(String(m));const n0=window.dfStudy60;
-      delete window.dfStudy60;$('#studySave60').click();await new Promise(z=>setTimeout(z,300));const stayOnErr=!open()&&msgs.some(m=>/Chưa lưu được/.test(m));$('#cMode').click();await new Promise(z=>setTimeout(z,150));document.querySelector('#slpTabs [data-st="study"]').click();
+      delete window.dfStudy60;$('#studySave60').click();await new Promise(z=>setTimeout(z,300));const stayOnErr=!open()&&msgs.some(m=>/Chưa lưu được lịch: /.test(m)&&!/Đang áp dụng|Mục này/.test(m));$('#cMode').click();await new Promise(z=>setTimeout(z,150));document.querySelector('#slpTabs [data-st="study"]').click();
       window.dfStudy60={status:async()=>({memoryVersion:1}),hasFile:async()=>({exists:true}),chunk:async()=>{},save:async()=>{}};
       $('#studySave60').click();await new Promise(z=>setTimeout(z,300));const closed=!open();
       toast=t0;if(n0)window.dfStudy60=n0;else delete window.dfStudy60;S.studyPlans=JSON.parse(keep);closeModals();const noBtns=$('#studySave60').textContent.trim()==='✓ Xong'&&$('#studyStop60').hidden&&$('#studyPermission60').hidden&&!$('#studyStop60').getClientRects().length;return {stayOnErr,closed,noBtns,msgs};});
@@ -261,6 +261,16 @@ const fails=[],ok=[];const check=(name,cond,info)=>{(cond?ok:fails).push(name+(c
       const tx=$('#stDiag').textContent;document.querySelector('#stDiag [data-fix="permission"]').click();document.querySelector('#stDiag [data-fix="battery"]').click();await new Promise(z=>setTimeout(z,50));
       closeModals();if(n0)window.dfStudy60=n0;else delete window.dfStudy60;return {tx,calls};});
     check('lịch học: hiện lần phát tới, cảnh báo quyền/pin bấm để sửa, nhật ký',/Lần phát tới/.test(r.tx)&&/Báo thức/.test(r.tx)&&/Pin/.test(r.tx)&&/chưa kết nối tai nghe/.test(r.tx)&&r.calls.join()==='perm,bat',JSON.stringify(r));}
+  // lưu lịch khi bài đang nghe tự chuyển sang bài khác giữa chừng vẫn phải thành công (lỗi "Bài chính đã đổi" cũ)
+  {const r=await p.evaluate(async()=>{closeModals();const t=tracks.find(x=>x.id==='rs1');if(!t)return {skip:true};const keep=JSON.stringify(S.studyPlans),n0=window.dfStudy60,msgs=[],t0=toast;toast=m=>msgs.push(String(m));
+      const sec=stSec60(t),P=stPlans60();for(const k of ['dh','les','pod'])P[k].on=false;P[sec]={on:true,album:albumOf(t),trackId:'',days:[2,3,4,5,6,7,1],slots:[{time:'05:00',end:'05:30'}]};S.studyPlans=P;S.stSec=sec;
+      let saved=null;const other=tracks.find(x=>x.id!=='rs1')||{id:'zz',name:'z'};
+      window.dfStudy60={status:async()=>({memoryVersion:1,exact:true}),hasFile:async()=>{cur=other;return {exists:true};},chunk:async()=>{},save:async d=>{saved=d.data;}};
+      $('#cMode').click();await new Promise(z=>setTimeout(z,150));document.querySelector('#slpTabs [data-st="study"]').click();await new Promise(z=>setTimeout(z,100));
+      $('#studySave60').click();for(let i=0;i<30&&!saved;i++)await new Promise(z=>setTimeout(z,100));await new Promise(z=>setTimeout(z,100));
+      toast=t0;if(n0)window.dfStudy60=n0;else delete window.dfStudy60;S.studyPlans=JSON.parse(keep);closeModals();
+      return {ok:!!saved&&msgs.some(m=>/Đã lưu lịch học/.test(m)),rows:saved&&saved.rows.length,q:saved&&saved.context['q_'+sec]&&saved.context['q_'+sec].length,msgs};});
+    check('lưu lịch vẫn thành công khi bài đang nghe tự chuyển giữa chừng',r.ok&&r.rows===1&&r.q>=1,JSON.stringify(r));}
   // ô số lần học: − [số] + tròn, nhập số được, nháy sáng khi bấm; ✕ nhỏ nằm gọn góc ô
   {const r=await p.evaluate(async()=>{$('#cMode').click();await new Promise(z=>setTimeout(z,150));document.querySelector('#slpTabs [data-st="study"]').click();
       const P=stPlans60()[S.stSec||'les'];P.slots=[{time:'11:00',end:'11:30'},{time:'07:00',end:'07:30'},{time:'20:30',end:'21:00'}];stRender60();
